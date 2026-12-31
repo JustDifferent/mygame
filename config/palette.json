@@ -47,8 +47,11 @@
     { "index": 31, "name": "iron_dark",             "hex": "#1C2130", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.80, "spec": 0.18, "metal": 0.10 },
     { "index": 32, "name": "iron_mid",              "hex": "#2A3147", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.76, "spec": 0.20, "metal": 0.10 },
     { "index": 33, "name": "iron_light",            "hex": "#3E4863", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.75, "spec": 0.22, "metal": 0.10 },
-    { "index": 34, "name": "silver_body",           "hex": "#B8C7E0", "mat_type": "_metal",   "weight": 0.85, "rough": 0.25, "spec": 0.80, "metal": 0.85 },
-    { "index": 35, "name": "silver_highlight",      "hex": "#E6F0FF", "mat_type": "_metal",   "weight": 0.88, "rough": 0.18, "spec": 0.88, "metal": 0.88 },
+    { "index": 34, "name": "silver_body",           "hex": "#92A5C2", "mat_type": "_metal",   "weight": 0.65, "rough": 0.46, "spec": 0.65, "metal": 0.65 },
+    { "index": 35, "name": "silver_highlight",      "hex": "#B4C6DF", "mat_type": "_metal",   "weight": 0.70, "rough": 0.42, "spec": 0.72, "metal": 0.70 },
+    { "index": 36, "name": "silver_panel_shadow",   "hex": "#4E607D", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.84, "spec": 0.14, "metal": 0.08 },
+    { "index": 37, "name": "silver_panel_base",     "hex": "#6C80A1", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.80, "spec": 0.16, "metal": 0.08 },
+    { "index": 38, "name": "silver_panel_light",    "hex": "#8B9FBF", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.76, "spec": 0.18, "metal": 0.08 },
 
     { "index": 40, "name": "cape_midnight",         "hex": "#0B1633", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.90, "spec": 0.08 },
     { "index": 41, "name": "cape_navy_deep",        "hex": "#162A4A", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.86, "spec": 0.10 },

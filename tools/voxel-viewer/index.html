@@ -1665,6 +1665,97 @@
       return mesh;
     }
 
+    function buildArticulatedChestRig(parsed, voxelSize) {
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      for (const [x, y, z] of parsed.voxels) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+      }
+      const globalOrigin = [(minX + maxX + 1) / 2, minY, (minZ + maxZ + 1) / 2];
+      const textures = createPaletteTextures(parsed.rgba, parsed.materials);
+      const mat = createMasterMaterial(textures, isWireframe);
+
+      const partData = {};
+      let totalTris = 0, totalVoxels = 0;
+      for (const p of parsed.parts) {
+        const res = buildVoxelGeometryInGlobalSpace(p.voxels, globalOrigin, voxelSize);
+        totalTris += res.tris;
+        totalVoxels += res.voxels;
+        const box = res.geo.boundingBox.clone();
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        partData[p.name] = { geo: res.geo, box, center };
+      }
+
+      const rootRig = new THREE.Group();
+      rootRig.name = 'Chest_Rig';
+
+      const baseD = partData.Chest_Base;
+      const lidD = partData.Chest_Lid;
+      const baseMesh = new THREE.Mesh(baseD.geo, mat);
+      baseMesh.name = 'Chest_Base';
+      baseMesh.castShadow = true; baseMesh.receiveShadow = true;
+      rootRig.add(baseMesh);
+
+      // Hinge pivot cleanly along the back-bottom edge of Chest_Lid (-Z is BACK in Three.js Y-up space!)
+      const hingePos = new THREE.Vector3(0, lidD.box.min.y, lidD.box.min.z + voxelSize * 0.5);
+      const lidPivot = new THREE.Group();
+      lidPivot.name = 'Chest_Lid_Hinge';
+      lidPivot.position.copy(hingePos);
+      lidD.geo.translate(-hingePos.x, -hingePos.y, -hingePos.z);
+      const lidMesh = new THREE.Mesh(lidD.geo, mat);
+      lidMesh.name = 'Chest_Lid';
+      lidMesh.castShadow = true; lidMesh.receiveShadow = true;
+      lidPivot.add(lidMesh);
+      rootRig.add(lidPivot);
+
+      // Soft ice-cyan treasure light cone rising from inside chest when opened (VFX-06 interactive glow!)
+      const beamGeo = new THREE.ConeGeometry(0.46, 0.95, 16, 1, true);
+      beamGeo.rotateX(Math.PI);
+      const beamMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uOpacity: { value: 0.0 },
+          uColor: { value: new THREE.Color(0.25, 2.25, 2.85) },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          uniform vec3 uColor;
+          varying vec2 vUv;
+          void main() {
+            float vertical = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.15, vUv.y);
+            gl_FragColor = vec4(uColor, vertical * uOpacity);
+          }
+        `,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
+      const lootBeam = new THREE.Mesh(beamGeo, beamMat);
+      lootBeam.position.set(0, lidD.box.min.y + 0.34, 0);
+      lootBeam.visible = false;
+      lootBeam.renderOrder = 8;
+      rootRig.add(lootBeam);
+
+      const rig = {
+        rigType: 'chest',
+        rootRig,
+        lidPivot,
+        lootBeam,
+        weaponSockets: [],
+        t: 0,
+      };
+      const dimVox = [maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1];
+      return { group: rootRig, rig, stats: { tris: totalTris, voxels: totalVoxels, dimVox } };
+    }
+
     async function buildArticulatedHeroRig(parsed, voxelSize, rigType = 'hero') {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
@@ -2099,6 +2190,64 @@
         if (rig.sword.userData.auraMat) rig.sword.userData.auraMat.opacity = 0.44;
       }
 
+      // Dedicated Interactive Chest Animations (PROP-01)
+      if (rig.rigType === 'chest') {
+        if (animMode === 'apose') {
+          rig.rootRig.position.set(0, 0, 0);
+          rig.rootRig.scale.set(1, 1, 1);
+          rig.lidPivot.rotation.set(0, 0, 0);
+          rig.lootBeam.visible = false;
+          return;
+        }
+        if (animMode === 'idle') {
+          // Closed waiting state with subtle interactive anticipation bounce every ~3.2s
+          const cyc = (t % 3.2) / 3.2;
+          let hop = 0, sq = 1.0, lidPeek = 0;
+          if (cyc > 0.78 && cyc < 0.94) {
+            const p = (cyc - 0.78) / 0.16;
+            hop = Math.sin(p * Math.PI) * 0.035;
+            sq = 1.0 + Math.sin(p * Math.PI * 2) * 0.03;
+            lidPeek = -Math.sin(p * Math.PI) * 0.10;
+          }
+          rig.rootRig.position.set(0, hop, 0);
+          rig.rootRig.scale.set(2 - sq, sq, 2 - sq);
+          rig.lidPivot.rotation.set(lidPeek, 0, 0);
+          rig.lootBeam.visible = lidPeek < -0.02;
+          rig.lootBeam.material.uniforms.uOpacity.value = Math.abs(lidPeek) * 1.4;
+          return;
+        }
+        // 'attack' or 'jog': Heroic chest unlock & open lid pop with rising frost-cyan loot glow!
+        const cyc = (t % 2.4) / 2.4;
+        let lidAngle = 0, hop = 0, sq = 1.0, beamOp = 0;
+        if (cyc < 0.18) {
+          const p = cyc / 0.18;
+          sq = 1.0 - 0.10 * Math.sin(p * Math.PI);
+        } else if (cyc < 0.40) {
+          const p = (cyc - 0.18) / 0.22;
+          const ease = 1 - Math.pow(1 - p, 3);
+          const overshoot = Math.sin(p * Math.PI) * 0.14;
+          lidAngle = -(1.58 * ease + overshoot);
+          hop = Math.sin(p * Math.PI) * 0.08;
+          sq = 1.0 + Math.sin(p * Math.PI) * 0.08;
+          beamOp = ease * 0.55;
+        } else if (cyc < 0.78) {
+          const p = (cyc - 0.40) / 0.38;
+          lidAngle = -1.58 + Math.sin(p * Math.PI * 2) * 0.03;
+          beamOp = 0.48 + Math.sin(p * Math.PI * 4) * 0.12;
+        } else {
+          const p = (cyc - 0.78) / 0.22;
+          const ease = p * p * (3 - 2 * p);
+          lidAngle = -1.58 * (1 - ease);
+          beamOp = 0.48 * (1 - ease);
+        }
+        rig.rootRig.position.set(0, hop, 0);
+        rig.rootRig.scale.set(2 - sq, sq, 2 - sq);
+        rig.lidPivot.rotation.set(lidAngle, 0, 0);
+        rig.lootBeam.visible = beamOp > 0.01;
+        rig.lootBeam.material.uniforms.uOpacity.value = beamOp;
+        return;
+      }
+
       if (animMode === 'apose') {
         rig.rootRig.position.set(0, 0, 0);
         rig.upperBody.position.set(0, rig.pelvisY, 0);
@@ -2423,9 +2572,17 @@
             const vSize = entry.voxelSize || VOXEL_SIZE;
             const partNames = new Set(parsed.parts.map(p => p.name));
             const isHeroRig = partNames.has('Head') && partNames.has('Torso') && partNames.has('Leg_L') && partNames.has('Arm_L');
+            const isChestRig = partNames.has('Chest_Base') && partNames.has('Chest_Lid');
             if (isHeroRig) {
               const rigType = entry.rigType || ((entry.id || '').startsWith('ENM') ? 'demon' : 'hero');
               const built = await buildArticulatedHeroRig(parsed, vSize, rigType);
+              assetRoot.add(built.group);
+              activeRig = built.rig;
+              updateHeroAnimation(activeRig, 0.016);
+              updateStatsUI(entry, built.stats.tris, built.stats.voxels, built.stats.dimVox);
+              frameCamera('iso');
+            } else if (isChestRig) {
+              const built = buildArticulatedChestRig(parsed, vSize);
               assetRoot.add(built.group);
               activeRig = built.rig;
               updateHeroAnimation(activeRig, 0.016);

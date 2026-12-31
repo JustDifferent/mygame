@@ -57,6 +57,16 @@ OUTPUT_VOX_META = {
         "rigType": "demon",
         "description": "80%深紫黑哑光肌体 + 18%暗绯红非发光金属肩甲护腕护胫 + 2%霓虹品红自发光（双弯角、怒眼獠牙、背部三段脊刺、利爪尖），6 独立骨骼分组，配双爪品红血光挥爪特效。",
     },
+    "prop_prop01_silverchest": {
+        "id": "PROP-01",
+        "name": "银白体素宝箱（16×12×14 闭合/可开盖）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "budget": 1500,
+        "voxelSize": 0.0625,
+        "rigType": "chest",
+        "description": "通体霜银哑光板面 + 抛光铂银加强箍带与侧拉环 + 中央冰蓝符文锁扣（2 独立分组 Chest_Base / Chest_Lid，支持闭合待机微光与开盖动画）。",
+    },
     "weapon_sword": {
         "id": "WPN-01",
         "name": "纤细霓虹绿能量剑",
@@ -70,7 +80,7 @@ OUTPUT_VOX_META = {
 
 
 # Only expose converged primary assets in output/vox (retire 256-voxel noisy route & heavy solid shields)
-ALLOWED_OUTPUT_VOX = {"hero_body.vox", "enemy_enm01_demon.vox", "weapon_sword.vox"}
+ALLOWED_OUTPUT_VOX = {"hero_body.vox", "enemy_enm01_demon.vox", "prop_prop01_silverchest.vox", "weapon_sword.vox"}
 
 
 def main():

@@ -2,8 +2,8 @@
 window.ASSET_INDEX = {
   "manifest": {
     "version": "1.0.0",
-    "updatedAt": "2026-12-31 16:22:52",
-    "count": 7,
+    "updatedAt": "2026-12-31 16:38:47",
+    "count": 8,
     "categories": [
       {
         "key": "env",
@@ -71,6 +71,18 @@ window.ASSET_INDEX = {
         "path": "assets/env/sample_calibration_tile.voxel.json",
         "budget": 1500,
         "description": "16×16×4 标准地砖 + 暖光灯芯 + 青蓝水晶 + 绿/品红角标（四色 Bloom 校准用）"
+      },
+      {
+        "id": "PROP-01",
+        "name": "银白体素宝箱（16×12×14 闭合/可开盖）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "format": "vox",
+        "path": "output/vox/Prop_PROP01_SilverChest.vox",
+        "budget": 1500,
+        "voxelSize": 0.0625,
+        "rigType": "chest",
+        "description": "通体霜银哑光板面 + 抛光铂银加强箍带与侧拉环 + 中央冰蓝符文锁扣（2 独立分组 Chest_Base / Chest_Lid，支持闭合待机微光与开盖动画）。"
       },
       {
         "id": "WPN-01",
