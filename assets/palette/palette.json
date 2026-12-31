@@ -1,0 +1,84 @@
+{
+  "name": "Neon Miniature Voxel Master Palette",
+  "version": "1.0.0",
+  "voxelScale": {
+    "voxelsPerUnityMeter": 16,
+    "voxelSizeMeters": 0.0625,
+    "tileDimensionsVoxels": [16, 4, 16]
+  },
+  "textureLayout": {
+    "width": 256,
+    "height": 1,
+    "indexing": "1-based (index 0 is transparent/empty; UV.x = (index - 0.5) / 256.0)",
+    "unityImport": {
+      "filterMode": "Point",
+      "wrapMode": "Clamp",
+      "compression": "None",
+      "mipmapEnabled": false
+    }
+  },
+  "colors": [
+    { "index": 1,  "group": "stone",   "name": "stone_crevice_dark",    "hex": "#161A2B", "metallic": 0.05, "roughness": 0.90, "emissive": 0.0, "usage": "砖缝深阴影 / 悬崖最暗层" },
+    { "index": 2,  "group": "stone",   "name": "stone_cliff_shadow",    "hex": "#1E2438", "metallic": 0.05, "roughness": 0.88, "emissive": 0.0, "usage": "浮岛悬崖暗岩" },
+    { "index": 3,  "group": "stone",   "name": "stone_tile_base",       "hex": "#272F47", "metallic": 0.08, "roughness": 0.82, "emissive": 0.0, "usage": "竞技场地砖主色（深灰蓝）" },
+    { "index": 4,  "group": "stone",   "name": "stone_wall_mid",        "hex": "#323C59", "metallic": 0.08, "roughness": 0.78, "emissive": 0.0, "usage": "矮围墙 / 地砖中亮面" },
+    { "index": 5,  "group": "stone",   "name": "stone_bevel_light",     "hex": "#414D70", "metallic": 0.10, "roughness": 0.72, "emissive": 0.0, "usage": "石砖倒角亮边 / 台阶边缘" },
+    { "index": 6,  "group": "stone",   "name": "stone_arch_highlight",  "hex": "#53628A", "metallic": 0.10, "roughness": 0.70, "emissive": 0.0, "usage": "拱门与神殿顶面高光" },
+    { "index": 7,  "group": "stone",   "name": "stone_void_purple_dk",  "hex": "#222038", "metallic": 0.05, "roughness": 0.85, "emissive": 0.0, "usage": "偏紫暗石 / 悬浮陨石暗面" },
+    { "index": 8,  "group": "stone",   "name": "stone_void_purple_mid", "hex": "#302B4D", "metallic": 0.08, "roughness": 0.82, "emissive": 0.0, "usage": "悬浮陨石主色 / 远处遗迹" },
+
+    { "index": 9,  "group": "metal",   "name": "gold_bronze_shadow",    "hex": "#5C3E18", "metallic": 0.80, "roughness": 0.45, "emissive": 0.0, "usage": "古铜金暗部" },
+    { "index": 10, "group": "metal",   "name": "gold_matte",            "hex": "#8F6324", "metallic": 0.85, "roughness": 0.38, "emissive": 0.0, "usage": "哑光古金底座" },
+    { "index": 11, "group": "metal",   "name": "gold_trim",             "hex": "#C9963B", "metallic": 0.90, "roughness": 0.30, "emissive": 0.0, "usage": "标准黄金包边 / 门框雕饰" },
+    { "index": 12, "group": "metal",   "name": "gold_bright",           "hex": "#F2C96B", "metallic": 0.92, "roughness": 0.22, "emissive": 0.15, "usage": "金币亮面 / 宝箱锁扣高光" },
+    { "index": 13, "group": "metal",   "name": "iron_dark",             "hex": "#3A4359", "metallic": 0.80, "roughness": 0.42, "emissive": 0.0, "usage": "暗铁 / 灯笼框架" },
+    { "index": 14, "group": "metal",   "name": "silver_shadow",         "hex": "#7A87A6", "metallic": 0.85, "roughness": 0.30, "emissive": 0.0, "usage": "银宝箱暗面 / 银饰" },
+    { "index": 15, "group": "metal",   "name": "silver_body",           "hex": "#C8D4EA", "metallic": 0.75, "roughness": 0.25, "emissive": 0.15, "usage": "银白宝箱主体" },
+    { "index": 16, "group": "metal",   "name": "silver_highlight",      "hex": "#EEF5FF", "metallic": 0.65, "roughness": 0.18, "emissive": 0.35, "usage": "银白宝箱高光边缘" },
+
+    { "index": 17, "group": "prop",    "name": "emerald_chest_dark",    "hex": "#134E3A", "metallic": 0.15, "roughness": 0.50, "emissive": 0.0, "usage": "绿金宝箱暗部翡翠" },
+    { "index": 18, "group": "prop",    "name": "emerald_chest_body",    "hex": "#1E7A56", "metallic": 0.20, "roughness": 0.42, "emissive": 0.0, "usage": "绿金宝箱主箱体" },
+    { "index": 19, "group": "prop",    "name": "emerald_chest_bright",  "hex": "#2FB074", "metallic": 0.20, "roughness": 0.35, "emissive": 0.10, "usage": "绿金宝箱亮面翡翠" },
+    { "index": 20, "group": "prop",    "name": "leather_dark",          "hex": "#483226", "metallic": 0.0,  "roughness": 0.85, "emissive": 0.0, "usage": "深色皮革 / 木饰暗部" },
+    { "index": 21, "group": "prop",    "name": "leather_mid",           "hex": "#704C35", "metallic": 0.0,  "roughness": 0.78, "emissive": 0.0, "usage": "腰带 / 剑柄缠带" },
+    { "index": 22, "group": "stone",   "name": "asteroid_plum_shadow",  "hex": "#331E2E", "metallic": 0.05, "roughness": 0.88, "emissive": 0.0, "usage": "陨石暗紫褐阴面 / 凹槽" },
+    { "index": 23, "group": "stone",   "name": "asteroid_plum_mid",     "hex": "#4F2E40", "metallic": 0.06, "roughness": 0.84, "emissive": 0.0, "usage": "陨石风化紫红主岩面" },
+    { "index": 24, "group": "stone",   "name": "asteroid_plum_light",   "hex": "#6B3F54", "metallic": 0.06, "roughness": 0.78, "emissive": 0.0, "usage": "陨石受光紫红凸起面" },
+
+    { "index": 25, "group": "hero",    "name": "hero_cloak_dark",       "hex": "#0E1D45", "metallic": 0.10, "roughness": 0.78, "emissive": 0.0, "usage": "主角深蓝披风暗部" },
+    { "index": 26, "group": "hero",    "name": "hero_armor_base",       "hex": "#19326E", "metallic": 0.65, "roughness": 0.35, "emissive": 0.0, "usage": "主角骑士主蓝甲" },
+    { "index": 27, "group": "hero",    "name": "hero_armor_mid",        "hex": "#284FA3", "metallic": 0.70, "roughness": 0.28, "emissive": 0.0, "usage": "主角铠甲中亮蓝" },
+    { "index": 28, "group": "hero",    "name": "hero_armor_highlight",  "hex": "#4C7CD9", "metallic": 0.65, "roughness": 0.25, "emissive": 0.0, "usage": "主角铠甲受光亮边" },
+    { "index": 29, "group": "hero",    "name": "hero_boot_iron",        "hex": "#181A24", "metallic": 0.50, "roughness": 0.55, "emissive": 0.0, "usage": "主角靴子与关节暗甲" },
+
+    { "index": 33, "group": "demon",   "name": "demon_abyss_dark",      "hex": "#160D21", "metallic": 0.15, "roughness": 0.78, "emissive": 0.0, "usage": "恶魔最暗紫黑底甲" },
+    { "index": 34, "group": "demon",   "name": "demon_body_base",       "hex": "#261538", "metallic": 0.15, "roughness": 0.72, "emissive": 0.0, "usage": "恶魔主躯干深紫" },
+    { "index": 35, "group": "demon",   "name": "demon_body_mid",        "hex": "#3D2057", "metallic": 0.20, "roughness": 0.65, "emissive": 0.0, "usage": "恶魔肌肉/盔甲中紫" },
+    { "index": 36, "group": "demon",   "name": "demon_body_light",      "hex": "#5A2E7A", "metallic": 0.20, "roughness": 0.58, "emissive": 0.0, "usage": "恶魔顶面亮紫高光" },
+    { "index": 37, "group": "demon",   "name": "demon_crimson_dark",    "hex": "#4A1430", "metallic": 0.25, "roughness": 0.65, "emissive": 0.0, "usage": "重装恶魔暗红衬甲" },
+    { "index": 38, "group": "demon",   "name": "demon_crimson_mid",     "hex": "#7D1E45", "metallic": 0.25, "roughness": 0.55, "emissive": 0.0, "usage": "恶魔肩甲/拳套暗红" },
+
+    { "index": 41, "group": "neon_cyan", "name": "neon_cyan_deep",      "hex": "#0077AA", "metallic": 0.0, "roughness": 0.25, "emissive": 1.2, "usage": "传送门深邃涡流青蓝" },
+    { "index": 42, "group": "neon_cyan", "name": "neon_cyan_mid",       "hex": "#00BFFF", "metallic": 0.0, "roughness": 0.20, "emissive": 2.2, "usage": "符文护盾/传送门中光" },
+    { "index": 43, "group": "neon_cyan", "name": "neon_cyan_bright",    "hex": "#00E5FF", "metallic": 0.0, "roughness": 0.15, "emissive": 3.2, "usage": "星界传送门主霓虹青" },
+    { "index": 44, "group": "neon_cyan", "name": "neon_cyan_arc",       "hex": "#8CF6FF", "metallic": 0.0, "roughness": 0.10, "emissive": 4.2, "usage": "电弧外缘冰青白" },
+    { "index": 45, "group": "neon_cyan", "name": "neon_cyan_core",      "hex": "#E6FFFF", "metallic": 0.0, "roughness": 0.05, "emissive": 5.0, "usage": "电弧与徽记核心炽白" },
+
+    { "index": 47, "group": "neon_green", "name": "neon_green_edge",    "hex": "#0EA855", "metallic": 0.0, "roughness": 0.25, "emissive": 1.5, "usage": "绿剑气暗翠外缘" },
+    { "index": 48, "group": "neon_green", "name": "neon_green_blade",   "hex": "#25E072", "metallic": 0.0, "roughness": 0.15, "emissive": 2.6, "usage": "主角双剑主体荧光绿" },
+    { "index": 49, "group": "neon_green", "name": "neon_green_slash",   "hex": "#5EFF9E", "metallic": 0.0, "roughness": 0.10, "emissive": 3.6, "usage": "剑气高亮翡翠光带" },
+    { "index": 50, "group": "neon_green", "name": "neon_green_core",    "hex": "#D4FFE4", "metallic": 0.0, "roughness": 0.05, "emissive": 4.8, "usage": "剑刃核心炽白绿" },
+
+    { "index": 52, "group": "neon_magenta", "name": "neon_crimson_edge", "hex": "#B80F4F", "metallic": 0.0, "roughness": 0.25, "emissive": 1.4, "usage": "地面预警圈暗红晕" },
+    { "index": 53, "group": "neon_magenta", "name": "neon_magenta_eye",  "hex": "#FF1F6D", "metallic": 0.0, "roughness": 0.15, "emissive": 2.8, "usage": "恶魔双眼/獠牙/独眼品红" },
+    { "index": 54, "group": "neon_magenta", "name": "neon_crimson_aoe",  "hex": "#FF3B4E", "metallic": 0.0, "roughness": 0.12, "emissive": 3.2, "usage": "红色预警环/爆炸碎块红" },
+    { "index": 55, "group": "neon_magenta", "name": "neon_pink_horn",    "hex": "#FF70A6", "metallic": 0.0, "roughness": 0.10, "emissive": 3.8, "usage": "恶魔发光角尖粉红" },
+    { "index": 56, "group": "neon_magenta", "name": "neon_magenta_core", "hex": "#FFD1E3", "metallic": 0.0, "roughness": 0.05, "emissive": 4.8, "usage": "品红高光中心炽白" },
+
+    { "index": 58, "group": "neon_gold", "name": "neon_amber_deep",     "hex": "#CC6B14", "metallic": 0.0, "roughness": 0.25, "emissive": 1.6, "usage": "灯笼边缘/爆炸橙红" },
+    { "index": 59, "group": "neon_gold", "name": "neon_gold_rune",      "hex": "#FF981A", "metallic": 0.0, "roughness": 0.18, "emissive": 2.5, "usage": "地砖/侧壁/拱门金色符文线" },
+    { "index": 60, "group": "neon_gold", "name": "neon_gold_lantern",   "hex": "#FFBD38", "metallic": 0.0, "roughness": 0.12, "emissive": 3.4, "usage": "石灯笼灯芯/金色祭坛主光" },
+    { "index": 61, "group": "neon_gold", "name": "neon_gold_bright",    "hex": "#FFE484", "metallic": 0.0, "roughness": 0.08, "emissive": 4.2, "usage": "祭坛与灯芯高亮金" },
+    { "index": 62, "group": "neon_gold", "name": "neon_gold_core",      "hex": "#FFF9D6", "metallic": 0.0, "roughness": 0.05, "emissive": 5.2, "usage": "爆炸与祭坛核心炽白金" }
+  ]
+}

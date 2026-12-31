@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Voxel Studio — 路径索引 3D 资产预览与验收台</title>
+  <style>
+    :root {
+      --bg-deep: #090d1e;
+      --panel-bg: rgba(14, 19, 40, 0.88);
+      --panel-border: rgba(94, 132, 224, 0.26);
+      --text-main: #e6eeff;
+      --text-dim: #8b9bc4;
+      --cyan: #00e5ff;
+      --gold: #ffbd38;
+      --green: #39ff88;
+      --magenta: #ff2a7a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 60% 35%, #191840 0%, #0b0f26 55%, #060814 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      user-select: none;
+    }
+    #viewport { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .panel {
+      position: fixed;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+    }
+    #top-bar {
+      top: 12px; left: 50%; transform: translateX(-50%);
+      padding: 8px 16px;
+      display: flex; align-items: center; gap: 14px;
+      white-space: nowrap;
+    }
+    .brand {
+      font-weight: 700; letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-size: 14px;
+    }
+    .pill {
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-dim); font-size: 11px;
+    }
+    .pill strong { color: var(--text-main); }
+
+    #left-panel {
+      top: 62px; left: 12px; bottom: 12px; width: 312px;
+      padding: 12px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #right-panel {
+      top: 62px; right: 12px; bottom: 12px; width: 292px;
+      padding: 12px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .section {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.025);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    .section h3 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--cyan); margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Asset Index List */
+    .search-box {
+      width: 100%; padding: 6px 9px; border-radius: 7px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main); font-size: 12px; outline: none;
+      margin-bottom: 8px;
+    }
+    .search-box:focus { border-color: var(--cyan); }
+    .cat-tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;
+    }
+    .cat-tab {
+      flex: 0 0 auto; min-width: 0;
+      padding: 3px 8px; border-radius: 99px; font-size: 11px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-dim); cursor: pointer;
+    }
+    .cat-tab.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.2);
+      color: #fff; font-weight: 600;
+    }
+    .asset-list {
+      display: flex; flex-direction: column; gap: 5px;
+      max-height: 260px; overflow-y: auto; padding-right: 2px;
+    }
+    .asset-item {
+      padding: 8px 9px; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(0, 0, 0, 0.26);
+      cursor: pointer; transition: all 0.15s;
+      text-align: left;
+    }
+    .asset-item:hover {
+      border-color: rgba(0, 229, 255, 0.55);
+      background: rgba(0, 229, 255, 0.08);
+    }
+    .asset-item.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.18);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+    .asset-row-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-bottom: 3px;
+    }
+    .asset-title-wrap {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+    }
+    .id-badge {
+      padding: 1px 5px; border-radius: 4px;
+      background: rgba(255, 189, 56, 0.18);
+      border: 1px solid rgba(255, 189, 56, 0.45);
+      color: var(--gold); font-size: 10px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .asset-name {
+      font-weight: 600; color: #fff; font-size: 12px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .fmt-badge {
+      font-size: 9px; padding: 1px 5px; border-radius: 4px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan); text-transform: uppercase; flex-shrink: 0;
+    }
+    .asset-path {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10px; color: var(--text-dim);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .asset-desc {
+      margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.06);
+      font-size: 11px; color: #c9d7fa; line-height: 1.45;
+    }
+    .empty-tip {
+      padding: 16px 8px; text-align: center; color: var(--text-dim); font-size: 11px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    button {
+      flex: 1; min-width: 78px;
+      padding: 6px 9px; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(34, 46, 86, 0.72);
+      color: var(--text-main);
+      font-size: 12px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--cyan); background: rgba(0, 229, 255, 0.18); }
+    button.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.24);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.25);
+    }
+    button.primary {
+      border-color: rgba(255, 189, 56, 0.65);
+      background: linear-gradient(135deg, rgba(255, 152, 26, 0.35), rgba(255, 189, 56, 0.2));
+      color: #fff5d6; font-weight: 600;
+    }
+    button.primary:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(255, 189, 56, 0.35);
+    }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .stat-card {
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 7px; padding: 7px 8px;
+    }
+    .stat-card .k { font-size: 10px; color: var(--text-dim); }
+    .stat-card .v { font-size: 14px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .budget-bar {
+      margin-top: 8px; height: 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.08); overflow: hidden;
+    }
+    .budget-fill { height: 100%; width: 20%; background: var(--green); transition: width 0.25s, background 0.25s; }
+    .budget-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 6px; font-size: 11px; color: var(--text-dim);
+    }
+    select {
+      background: #141a35; color: var(--text-main);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 6px; padding: 3px 6px; font-size: 11px;
+    }
+
+    .slider-row { margin-bottom: 8px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--text-dim); margin-bottom: 3px;
+    }
+    .slider-label span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); height: 4px; cursor: pointer; }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .swatch {
+      aspect-ratio: 1; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.18);
+      cursor: pointer; position: relative;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .swatch:hover { transform: scale(1.18); z-index: 2; border-color: #fff; }
+    .swatch.selected { border: 2px solid #fff; box-shadow: 0 0 8px rgba(255,255,255,0.7); }
+    .swatch.emissive::after {
+      content: ""; position: absolute; right: 2px; bottom: 2px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #fff; box-shadow: 0 0 4px #fff;
+    }
+    #swatch-detail {
+      margin-top: 8px; padding: 8px; border-radius: 7px;
+      background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px; line-height: 1.55;
+    }
+    .color-dot {
+      display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+      vertical-align: middle; margin-right: 5px; border: 1px solid rgba(255,255,255,0.4);
+    }
+    #toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 8px;
+      background: rgba(10, 20, 48, 0.94);
+      border: 1px solid var(--cyan);
+      color: #fff; font-size: 12px;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s;
+      z-index: 50;
+    }
+    #toast.show { opacity: 1; }
+    .mode-badge { font-size: 10px; color: var(--text-dim); }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 155, 196, 0.3); border-radius: 4px; }
+  </style>
+  <!-- Path index bundle (allows instant list loading even under file:// without CORS errors) -->
+  <script src="./asset_index.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <div id="top-bar" class="panel">
+    <span class="brand">NEON VOXEL STUDIO</span>
+    <span class="pill">标尺: <strong>1m = 16 Voxels</strong></span>
+    <span class="pill" id="mode-pill">索引模式: <strong>路径清单</strong></span>
+    <span class="pill" id="active-asset-pill">当前: <strong>加载中...</strong></span>
+  </div>
+
+  <!-- Left Panel: Path-Indexed Asset Browser + Diagnostics -->
+  <div id="left-panel" class="panel">
+    <div class="section">
+      <h3>
+        <span>资产路径索引列表</span>
+        <span id="index-count" class="mode-badge">0 项</span>
+      </h3>
+      <input id="asset-search" class="search-box" type="text" placeholder="搜索编号、名称或路径 (如 ENV-01)..." />
+      <div id="cat-tabs" class="cat-tabs"></div>
+      <div id="asset-list" class="asset-list"></div>
+      <div id="asset-desc" class="asset-desc" style="display:none;"></div>
+      <div class="btn-row">
+        <button id="btn-refresh-index">刷新索引</button>
+        <button id="btn-export-glb" class="primary">导出 Unity .GLB</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>
+        <span>URP 跨端性能验收</span>
+        <select id="budget-category">
+          <option value="300">地砖/碎石 (&lt;300)</option>
+          <option value="1500" selected>宝箱/灯柱/拱门 (&lt;1500)</option>
+          <option value="2500">角色/怪物 (&lt;2500)</option>
+          <option value="4000">大型传送门 (&lt;4000)</option>
+        </select>
+      </h3>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="k">三角面 (Tris)</div><div class="v" id="stat-tris">0</div></div>
+        <div class="stat-card"><div class="k">体素数 (Voxels)</div><div class="v" id="stat-voxels">-</div></div>
+        <div class="stat-card"><div class="k">尺寸 (体素)</div><div class="v" id="stat-dim-vox">-</div></div>
+        <div class="stat-card"><div class="k">Unity 尺寸 (m)</div><div class="v" id="stat-dim-m">-</div></div>
+      </div>
+      <div class="budget-bar"><div id="budget-fill" class="budget-fill"></div></div>
+      <div class="budget-row">
+        <span id="budget-label">预算占用: 0%</span>
+        <span id="budget-status" style="color: var(--green); font-weight: 600;">合格</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>宇宙背景预览 (SKY-01 ~ SKY-03)</h3>
+      <div class="btn-row">
+        <button id="btn-toggle-sky01" class="active">SKY-01 星云背景</button>
+        <button id="btn-toggle-sky02" class="active">SKY-02 星空粒子</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-sky03" class="active">SKY-03 悬浮陨石</button>
+        <button id="btn-toggle-asset" class="active">前景 3D 资产</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-ui">纯净全屏 (H)</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>摄像机与参考标尺</h3>
+      <div class="btn-row">
+        <button id="btn-cam-iso">45°微缩</button>
+        <button id="btn-cam-front">正视</button>
+        <button id="btn-cam-side">侧视(披风)</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-cam-back">背视</button>
+        <button id="btn-cam-top">俯视</button>
+        <button id="btn-toggle-spin">缓慢自转</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-grid" class="active">1m 棋盘格</button>
+        <button id="btn-toggle-hero">1.4m 主角标尺</button>
+        <button id="btn-toggle-wire">线框</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Character Animation + Bloom & Palette -->
+  <div id="right-panel" class="panel">
+    <div class="section" id="anim-section">
+      <h3>
+        <span>角色动画展示</span>
+        <span id="anim-status" class="mode-badge" style="color:var(--green)">奔跑 Jog</span>
+      </h3>
+      <div class="btn-row" style="margin-top:0">
+        <button id="btn-anim-idle">待机 Idle</button>
+        <button id="btn-anim-jog" class="active">奔跑 Jog</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-anim-attack">斩击 Attack</button>
+        <button id="btn-anim-apose">静态 A-Pose</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-weapons" class="active">装备剑盾</button>
+        <button id="btn-anim-showcase">五视角轮播</button>
+      </div>
+      <div class="slider-row" style="margin-top:8px">
+        <div class="slider-label"><span>动作速度 (Speed)</span><span id="val-anim-speed">1.00x</span></div>
+        <input id="sl-anim-speed" type="range" min="0.25" max="2.0" step="0.05" value="1.00" />
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>URP Bloom 与光影模拟</h3>
+      <div class="slider-row">
+        <div class="slider-label"><span>Bloom 强度 (Strength)</span><span id="val-bloom-str">0.55</span></div>
+        <input id="sl-bloom-str" type="range" min="0" max="2.5" step="0.05" value="0.55" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Bloom 阈值 (Threshold)</span><span id="val-bloom-thr">0.85</span></div>
+        <input id="sl-bloom-thr" type="range" min="0" max="1.5" step="0.02" value="0.85" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>Bloom 扩散 (Radius)</span><span id="val-bloom-rad">0.45</span></div>
+        <input id="sl-bloom-rad" type="range" min="0" max="1.2" step="0.05" value="0.45" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>曝光度 (ACES Exposure)</span><span id="val-exposure">1.05</span></div>
+        <input id="sl-exposure" type="range" min="0.4" max="2.0" step="0.05" value="1.05" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>环境光强度 (Ambient)</span><span id="val-ambient">0.65</span></div>
+        <input id="sl-ambient" type="range" min="0.1" max="1.8" step="0.05" value="0.65" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>SKY-01 星云亮度</span><span id="val-sky01">1.00</span></div>
+        <input id="sl-sky01" type="range" min="0.3" max="1.8" step="0.05" value="1.00" />
+      </div>
+      <div class="slider-row">
+        <div class="slider-label"><span>SKY-02 星空亮度</span><span id="val-sky02">1.15</span></div>
+        <input id="sl-sky02" type="range" min="0.2" max="2.2" step="0.05" value="1.15" />
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>SYS-03 统一霓虹色板（白点=自发光）</h3>
+      <div id="palette-grid" class="palette-grid"></div>
+      <div id="swatch-detail">点击上方色块查看编号、材质参数与用途。</div>
+      <div class="btn-row">
+        <button id="btn-dl-albedo">下载 Albedo PNG</button>
+        <button id="btn-dl-emission">下载 Emission PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
+    document.getElementById('mode-pill').innerHTML = IS_HTTP
+      ? '模式: <strong style="color:#39ff88">HTTP 实时路径读取</strong>'
+      : '模式: <strong style="color:#ffbd38">离线索引包 (file://)</strong>';
+
+    // ==================== 1. Master Palette ====================
+    const DEFAULT_PALETTE = [
+      { index: 1,  group: 'stone', name: 'stone_crevice_dark',    hex: '#161A2B', metallic: 0.05, roughness: 0.90, emissive: 0.0, usage: '砖缝深阴影 / 悬崖最暗层' },
+      { index: 2,  group: 'stone', name: 'stone_cliff_shadow',    hex: '#1E2438', metallic: 0.05, roughness: 0.88, emissive: 0.0, usage: '浮岛悬崖暗岩' },
+      { index: 3,  group: 'stone', name: 'stone_tile_base',       hex: '#272F47', metallic: 0.08, roughness: 0.82, emissive: 0.0, usage: '竞技场地砖主色（深灰蓝）' },
+      { index: 4,  group: 'stone', name: 'stone_wall_mid',        hex: '#323C59', metallic: 0.08, roughness: 0.78, emissive: 0.0, usage: '矮围墙 / 地砖中亮面' },
+      { index: 5,  group: 'stone', name: 'stone_bevel_light',     hex: '#414D70', metallic: 0.10, roughness: 0.72, emissive: 0.0, usage: '石砖倒角亮边 / 台阶边缘' },
+      { index: 6,  group: 'stone', name: 'stone_arch_highlight',  hex: '#53628A', metallic: 0.10, roughness: 0.70, emissive: 0.0, usage: '拱门与神殿顶面高光' },
+      { index: 7,  group: 'stone', name: 'stone_void_purple_dk',  hex: '#222038', metallic: 0.05, roughness: 0.85, emissive: 0.0, usage: '偏紫暗石 / 悬浮陨石暗面' },
+      { index: 8,  group: 'stone', name: 'stone_void_purple_mid', hex: '#302B4D', metallic: 0.08, roughness: 0.82, emissive: 0.0, usage: '悬浮陨石主色 / 远处遗迹' },
+
+      { index: 9,  group: 'metal', name: 'gold_bronze_shadow',    hex: '#5C3E18', metallic: 0.80, roughness: 0.45, emissive: 0.0, usage: '古铜金暗部' },
+      { index: 10, group: 'metal', name: 'gold_matte',            hex: '#8F6324', metallic: 0.85, roughness: 0.38, emissive: 0.0, usage: '哑光古金底座' },
+      { index: 11, group: 'metal', name: 'gold_trim',             hex: '#C9963B', metallic: 0.90, roughness: 0.30, emissive: 0.0, usage: '标准黄金包边 / 门框雕饰' },
+      { index: 12, group: 'metal', name: 'gold_bright',           hex: '#F2C96B', metallic: 0.92, roughness: 0.22, emissive: 0.15, usage: '金币亮面 / 宝箱锁扣高光' },
+      { index: 13, group: 'metal', name: 'iron_dark',             hex: '#3A4359', metallic: 0.80, roughness: 0.42, emissive: 0.0, usage: '暗铁 / 灯笼框架' },
+      { index: 14, group: 'metal', name: 'silver_shadow',         hex: '#7A87A6', metallic: 0.85, roughness: 0.30, emissive: 0.0, usage: '银宝箱暗面 / 银饰' },
+      { index: 15, group: 'metal', name: 'silver_body',           hex: '#C8D4EA', metallic: 0.75, roughness: 0.25, emissive: 0.15, usage: '银白宝箱主体' },
+      { index: 16, group: 'metal', name: 'silver_highlight',      hex: '#EEF5FF', metallic: 0.65, roughness: 0.18, emissive: 0.35, usage: '银白宝箱高光边缘' },
+
+      { index: 17, group: 'prop',  name: 'emerald_chest_dark',    hex: '#134E3A', metallic: 0.15, roughness: 0.50, emissive: 0.0, usage: '绿金宝箱暗部翡翠' },
+      { index: 18, group: 'prop',  name: 'emerald_chest_body',    hex: '#1E7A56', metallic: 0.20, roughness: 0.42, emissive: 0.0, usage: '绿金宝箱主箱体' },
+      { index: 19, group: 'prop',  name: 'emerald_chest_bright',  hex: '#2FB074', metallic: 0.20, roughness: 0.35, emissive: 0.10, usage: '绿金宝箱亮面翡翠' },
+      { index: 20, group: 'prop',  name: 'leather_dark',          hex: '#483226', metallic: 0.0,  roughness: 0.85, emissive: 0.0, usage: '深色皮革 / 木饰暗部' },
+      { index: 21, group: 'prop',  name: 'leather_mid',           hex: '#704C35', metallic: 0.0,  roughness: 0.78, emissive: 0.0, usage: '腰带 / 剑柄缠带' },
+      { index: 22, group: 'stone', name: 'asteroid_plum_shadow',  hex: '#331E2E', metallic: 0.05, roughness: 0.88, emissive: 0.0, usage: '陨石暗紫褐阴面 / 凹槽' },
+      { index: 23, group: 'stone', name: 'asteroid_plum_mid',     hex: '#4F2E40', metallic: 0.06, roughness: 0.84, emissive: 0.0, usage: '陨石风化紫红主岩面' },
+      { index: 24, group: 'stone', name: 'asteroid_plum_light',   hex: '#6B3F54', metallic: 0.06, roughness: 0.78, emissive: 0.0, usage: '陨石受光紫红凸起面' },
+
+      { index: 25, group: 'hero',  name: 'hero_cloak_dark',       hex: '#0E1D45', metallic: 0.10, roughness: 0.78, emissive: 0.0, usage: '主角深蓝披风暗部' },
+      { index: 26, group: 'hero',  name: 'hero_armor_base',       hex: '#19326E', metallic: 0.65, roughness: 0.35, emissive: 0.0, usage: '主角骑士主蓝甲' },
+      { index: 27, group: 'hero',  name: 'hero_armor_mid',        hex: '#284FA3', metallic: 0.70, roughness: 0.28, emissive: 0.0, usage: '主角铠甲中亮蓝' },
+      { index: 28, group: 'hero',  name: 'hero_armor_highlight',  hex: '#4C7CD9', metallic: 0.65, roughness: 0.25, emissive: 0.0, usage: '主角铠甲受光亮边' },
+      { index: 29, group: 'hero',  name: 'hero_boot_iron',        hex: '#181A24', metallic: 0.50, roughness: 0.55, emissive: 0.0, usage: '主角靴子与关节暗甲' },
+
+      { index: 33, group: 'demon', name: 'demon_abyss_dark',      hex: '#160D21', metallic: 0.15, roughness: 0.78, emissive: 0.0, usage: '恶魔最暗紫黑底甲' },
+      { index: 34, group: 'demon', name: 'demon_body_base',       hex: '#261538', metallic: 0.15, roughness: 0.72, emissive: 0.0, usage: '恶魔主躯干深紫' },
+      { index: 35, group: 'demon', name: 'demon_body_mid',        hex: '#3D2057', metallic: 0.20, roughness: 0.65, emissive: 0.0, usage: '恶魔肌肉/盔甲中紫' },
+      { index: 36, group: 'demon', name: 'demon_body_light',      hex: '#5A2E7A', metallic: 0.20, roughness: 0.58, emissive: 0.0, usage: '恶魔顶面亮紫高光' },
+      { index: 37, group: 'demon', name: 'demon_crimson_dark',    hex: '#4A1430', metallic: 0.25, roughness: 0.65, emissive: 0.0, usage: '重装恶魔暗红衬甲' },
+      { index: 38, group: 'demon', name: 'demon_crimson_mid',     hex: '#7D1E45', metallic: 0.25, roughness: 0.55, emissive: 0.0, usage: '恶魔肩甲/拳套暗红' },
+
+      { index: 41, group: 'neon_cyan', name: 'neon_cyan_deep',      hex: '#0077AA', metallic: 0.0, roughness: 0.25, emissive: 1.2, usage: '传送门深邃涡流青蓝' },
+      { index: 42, group: 'neon_cyan', name: 'neon_cyan_mid',       hex: '#00BFFF', metallic: 0.0, roughness: 0.20, emissive: 2.2, usage: '符文护盾/传送门中光' },
+      { index: 43, group: 'neon_cyan', name: 'neon_cyan_bright',    hex: '#00E5FF', metallic: 0.0, roughness: 0.15, emissive: 3.2, usage: '星界传送门主霓虹青' },
+      { index: 44, group: 'neon_cyan', name: 'neon_cyan_arc',       hex: '#8CF6FF', metallic: 0.0, roughness: 0.10, emissive: 4.2, usage: '电弧外缘冰青白' },
+      { index: 45, group: 'neon_cyan', name: 'neon_cyan_core',      hex: '#E6FFFF', metallic: 0.0, roughness: 0.05, emissive: 5.0, usage: '电弧与徽记核心炽白' },
+
+      { index: 47, group: 'neon_green', name: 'neon_green_edge',    hex: '#0EA855', metallic: 0.0, roughness: 0.25, emissive: 1.5, usage: '绿剑气暗翠外缘' },
+      { index: 48, group: 'neon_green', name: 'neon_green_blade',   hex: '#25E072', metallic: 0.0, roughness: 0.15, emissive: 2.6, usage: '主角双剑主体荧光绿' },
+      { index: 49, group: 'neon_green', name: 'neon_green_slash',   hex: '#5EFF9E', metallic: 0.0, roughness: 0.10, emissive: 3.6, usage: '剑气高亮翡翠光带' },
+      { index: 50, group: 'neon_green', name: 'neon_green_core',    hex: '#D4FFE4', metallic: 0.0, roughness: 0.05, emissive: 4.8, usage: '剑刃核心炽白绿' },
+
+      { index: 52, group: 'neon_magenta', name: 'neon_crimson_edge', hex: '#B80F4F', metallic: 0.0, roughness: 0.25, emissive: 1.4, usage: '地面预警圈暗红晕' },
+      { index: 53, group: 'neon_magenta', name: 'neon_magenta_eye',  hex: '#FF1F6D', metallic: 0.0, roughness: 0.15, emissive: 2.8, usage: '恶魔双眼/獠牙/独眼品红' },
+      { index: 54, group: 'neon_magenta', name: 'neon_crimson_aoe',  hex: '#FF3B4E', metallic: 0.0, roughness: 0.12, emissive: 3.2, usage: '红色预警环/爆炸碎块红' },
+      { index: 55, group: 'neon_magenta', name: 'neon_pink_horn',    hex: '#FF70A6', metallic: 0.0, roughness: 0.10, emissive: 3.8, usage: '恶魔发光角尖粉红' },
+      { index: 56, group: 'neon_magenta', name: 'neon_magenta_core', hex: '#FFD1E3', metallic: 0.0, roughness: 0.05, emissive: 4.8, usage: '品红高光中心炽白' },
+
+      { index: 58, group: 'neon_gold', name: 'neon_amber_deep',     hex: '#CC6B14', metallic: 0.0, roughness: 0.25, emissive: 1.6, usage: '灯笼边缘/爆炸橙红' },
+      { index: 59, group: 'neon_gold', name: 'neon_gold_rune',      hex: '#FF981A', metallic: 0.0, roughness: 0.18, emissive: 2.5, usage: '地砖/侧壁/拱门金色符文线' },
+      { index: 60, group: 'neon_gold', name: 'neon_gold_lantern',   hex: '#FFBD38', metallic: 0.0, roughness: 0.12, emissive: 3.4, usage: '石灯笼灯芯/金色祭坛主光' },
+      { index: 61, group: 'neon_gold', name: 'neon_gold_bright',    hex: '#FFE484', metallic: 0.0, roughness: 0.08, emissive: 4.2, usage: '祭坛与灯芯高亮金' },
+      { index: 62, group: 'neon_gold', name: 'neon_gold_core',      hex: '#FFF9D6', metallic: 0.0, roughness: 0.05, emissive: 5.2, usage: '爆炸与祭坛核心炽白金' }
+    ];
+
+    const PALETTE_MAP = new Map(DEFAULT_PALETTE.map(c => [c.index, c]));
+    const VOXEL_SIZE = 1 / 16;
+
+    function createPaletteTextures(customRgbaArray = null, customMaterials = null) {
+      const makeCanvas = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 1; return c; };
+      const cAlbedo = makeCanvas(), cEmissive = makeCanvas(), cRough = makeCanvas(), cMetal = makeCanvas();
+      const ctxA = cAlbedo.getContext('2d'), ctxE = cEmissive.getContext('2d');
+      const ctxR = cRough.getContext('2d'), ctxM = cMetal.getContext('2d');
+      const imgA = ctxA.createImageData(256, 1), imgE = ctxE.createImageData(256, 1);
+      const imgR = ctxR.createImageData(256, 1), imgM = ctxM.createImageData(256, 1);
+
+      for (let i = 0; i < 256; i++) {
+        const idx = i + 1, p = i * 4;
+        let r = 39, g = 47, b = 71, em = 0, met = 0.08, rough = 0.8;
+        if (customRgbaArray && customRgbaArray[i]) {
+          [r, g, b] = customRgbaArray[i];
+          const cm = customMaterials ? customMaterials.get(idx) : null;
+          if (cm) {
+            rough = cm.rough ?? 0.8;
+            met = cm.type === '_metal' ? (cm.metal ?? cm.weight ?? 0.8) : 0.05;
+            em = cm.type === '_emit' ? Math.max(2.0, (cm.flux ?? 3.0) * (cm.emit ?? 1.0)) : 0.0;
+          } else {
+            const m = PALETTE_MAP.get(idx);
+            if (m) { em = m.emissive; met = m.metallic; rough = m.roughness; }
+          }
+        } else {
+          const m = PALETTE_MAP.get(idx);
+          if (m) {
+            const hx = m.hex.replace('#', '');
+            r = parseInt(hx.slice(0, 2), 16);
+            g = parseInt(hx.slice(2, 4), 16);
+            b = parseInt(hx.slice(4, 6), 16);
+            em = m.emissive; met = m.metallic; rough = m.roughness;
+          }
+        }
+        imgA.data[p] = r; imgA.data[p+1] = g; imgA.data[p+2] = b; imgA.data[p+3] = 255;
+        if (em > 0) {
+          const s = Math.min(1, em / 5.2);
+          imgE.data[p] = Math.max(1, Math.round(r * s));
+          imgE.data[p+1] = Math.max(1, Math.round(g * s));
+          imgE.data[p+2] = Math.max(1, Math.round(b * s));
+          imgE.data[p+3] = 255;
+        } else {
+          imgE.data[p] = 0; imgE.data[p+1] = 0; imgE.data[p+2] = 0; imgE.data[p+3] = 255;
+        }
+        const rv = Math.round(rough * 255), mv = Math.round(met * 255);
+        imgR.data[p] = rv; imgR.data[p+1] = rv; imgR.data[p+2] = rv; imgR.data[p+3] = 255;
+        imgM.data[p] = mv; imgM.data[p+1] = mv; imgM.data[p+2] = mv; imgM.data[p+3] = 255;
+      }
+
+      ctxA.putImageData(imgA, 0, 0); ctxE.putImageData(imgE, 0, 0);
+      ctxR.putImageData(imgR, 0, 0); ctxM.putImageData(imgM, 0, 0);
+
+      const toTex = (canvas, isSRGB) => {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+        tex.generateMipmaps = false;
+        tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+      };
+      return {
+        albedoCanvas: cAlbedo, emissionCanvas: cEmissive,
+        albedoMap: toTex(cAlbedo, true), emissiveMap: toTex(cEmissive, true),
+        roughnessMap: toTex(cRough, false), metalnessMap: toTex(cMetal, false),
+      };
+    }
+
+    const masterTextures = createPaletteTextures();
+    function createMasterMaterial(textures = masterTextures, wireframe = false) {
+      return new THREE.MeshStandardMaterial({
+        map: textures.albedoMap,
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: textures.emissiveMap,
+        emissiveIntensity: 2.2,
+        roughnessMap: textures.roughnessMap,
+        metalnessMap: textures.metalnessMap,
+        roughness: 1.0, metalness: 1.0,
+        envMapIntensity: 0.9,
+        wireframe,
+      });
+    }
+
+    // ==================== 2. Three.js Scene + URP Bloom ====================
+    const viewport = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 200);
+    scene.add(camera);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    viewport.appendChild(renderer.domElement);
+
+    // Procedural PBR IBL environment so _metal (blue steel & gold armor) reflects cleanly like Unity URP
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmremGenerator.dispose();
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.6, 0);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.45, 0.85);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const hemiLight = new THREE.HemisphereLight(0x6b8cff, 0x1a1236, 0.65);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xcde2ff, 1.35);
+    keyLight.position.set(5, 9, 6);
+    keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+    const rimCyan = new THREE.DirectionalLight(0x00d9ff, 0.55);
+    rimCyan.position.set(-6, 4, -5);
+    scene.add(rimCyan);
+    const rimGold = new THREE.PointLight(0xffaa33, 1.1, 8);
+    rimGold.position.set(2.2, 2.0, -2.0);
+    scene.add(rimGold);
+
+    // ==================== 2.1 SKY-01 Deep Space Nebula Backdrop ====================
+    const texLoader = new THREE.TextureLoader();
+    const sky01Uniforms = {
+      uMap: { value: null },
+      uBrightness: { value: 1.0 },
+      uParallax: { value: new THREE.Vector2(0, 0) },
+      uOverscan: { value: 1.16 },
+    };
+    const sky01Mat = new THREE.ShaderMaterial({
+      uniforms: sky01Uniforms,
+      depthWrite: false,
+      depthTest: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform float uBrightness;
+        uniform vec2 uParallax;
+        uniform float uOverscan;
+        varying vec2 vUv;
+        void main() {
+          vec2 uv = (vUv - 0.5) / uOverscan + 0.5 + uParallax;
+          uv = clamp(uv, vec2(0.001), vec2(0.999));
+          vec3 col = texture2D(uMap, uv).rgb * uBrightness;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const sky01Plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), sky01Mat);
+    sky01Plane.position.set(0, 0, -120);
+    sky01Plane.renderOrder = -100;
+    sky01Plane.frustumCulled = false;
+    camera.add(sky01Plane);
+
+    function updateSky01Scale() {
+      const dist = 120;
+      const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const visW = visH * camera.aspect;
+      const imgAspect = 16 / 9;
+      let w, h;
+      if (camera.aspect >= imgAspect) { w = visW; h = w / imgAspect; }
+      else { h = visH; w = h * imgAspect; }
+      sky01Plane.scale.set(w, h, 1);
+    }
+    updateSky01Scale();
+
+    texLoader.load(
+      `../../assets/env/sky_01_deep_space_nebula.png?t=${Date.now()}`,
+      tex => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        sky01Uniforms.uMap.value = tex;
+      },
+      undefined,
+      err => console.warn('SKY-01 load skipped/failed:', err)
+    );
+
+    // ==================== 2.2 SKY-02 Multi-Layer Starfield (2x2 Sprite Atlas) ====================
+    const sky02Group = new THREE.Group();
+    scene.add(sky02Group);
+
+    const sky02Uniforms = {
+      uAtlas: { value: null },
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+      uIntensity: { value: 1.15 },
+    };
+
+    function createStarLayer({ count, rMin, rMax, tiles, sizeMin, sizeMax, speedMin, speedMax, colors }) {
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const size = new Float32Array(count);
+      const tile = new Float32Array(count);
+      const phase = new Float32Array(count);
+      const speed = new Float32Array(count);
+      const minAlpha = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        const r = rMin + Math.random() * (rMax - rMin);
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        pos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+        pos[i*3+1] = r * Math.cos(phi);
+        pos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+
+        const c = new THREE.Color(colors[Math.floor(Math.random() * colors.length)]);
+        col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+
+        size[i] = sizeMin + Math.random() * (sizeMax - sizeMin);
+        tile[i] = tiles[Math.floor(Math.random() * tiles.length)];
+        phase[i] = Math.random() * Math.PI * 2;
+        speed[i] = speedMin + Math.random() * (speedMax - speedMin);
+        minAlpha[i] = 0.22 + Math.random() * 0.28;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+      geo.setAttribute('aTile', new THREE.BufferAttribute(tile, 1));
+      geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+      geo.setAttribute('aSpeed', new THREE.BufferAttribute(speed, 1));
+      geo.setAttribute('aMinAlpha', new THREE.BufferAttribute(minAlpha, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: sky02Uniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute vec3 aColor;
+          attribute float aSize;
+          attribute float aTile;
+          attribute float aPhase;
+          attribute float aSpeed;
+          attribute float aMinAlpha;
+          uniform float uTime;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vTile;
+          varying float vTwinkle;
+          void main() {
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mvPos;
+            float wave = 0.5 + 0.5 * sin(uTime * aSpeed + aPhase);
+            vTwinkle = mix(aMinAlpha, 1.0, wave);
+            vColor = aColor;
+            vTile = aTile;
+            gl_PointSize = aSize * uPixelRatio * (40.0 / max(-mvPos.z, 1.0)) * mix(0.86, 1.12, wave);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uAtlas;
+          uniform float uIntensity;
+          varying vec3 vColor;
+          varying float vTile;
+          varying float vTwinkle;
+          void main() {
+            float idx = floor(vTile + 0.5);
+            float col = mod(idx, 2.0);
+            float row = floor(idx / 2.0);
+            vec2 uv = vec2(
+              (col + gl_PointCoord.x) * 0.5,
+              1.0 - (row + gl_PointCoord.y) * 0.5
+            );
+            float lum = texture2D(uAtlas, uv).r;
+            if (lum < 0.01) discard;
+            gl_FragColor = vec4(vColor * lum * vTwinkle * uIntensity, lum * vTwinkle);
+          }
+        `,
+      });
+      return new THREE.Points(geo, mat);
+    }
+
+    // Far micro-stars layer (TL crisp pinpoint + BL soft bokeh)
+    const starLayerFar = createStarLayer({
+      count: 650, rMin: 46, rMax: 78,
+      tiles: [0, 0, 2],
+      sizeMin: 12, sizeMax: 24,
+      speedMin: 0.9, speedMax: 2.0,
+      colors: [0xffffff, 0xffffff, 0xb8e6ff, 0xd8c2ff],
+    });
+    // Near hero sparkles layer (TR 4-point cross + BR diamond/voxel glint)
+    const starLayerNear = createStarLayer({
+      count: 130, rMin: 22, rMax: 42,
+      tiles: [1, 3],
+      sizeMin: 18, sizeMax: 36,
+      speedMin: 1.4, speedMax: 3.1,
+      colors: [0xe6f7ff, 0xb8e6ff, 0xd8c2ff, 0xffe4a3],
+    });
+    sky02Group.add(starLayerFar, starLayerNear);
+
+    texLoader.load(
+      `../../assets/env/sky_02_starfield_sprites.png?t=${Date.now()}`,
+      tex => {
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        sky02Uniforms.uAtlas.value = tex;
+      },
+      undefined,
+      err => console.warn('SKY-02 load skipped/failed:', err)
+    );
+
+    const gridGroup = new THREE.Group();
+    const gridHelper = new THREE.GridHelper(10, 10, 0x00e5ff, 0x263259);
+    gridHelper.material.transparent = true; gridHelper.material.opacity = 0.35;
+    gridGroup.add(gridHelper);
+    const unitHighlight = new THREE.GridHelper(1, 1, 0xffbd38, 0xffbd38);
+    unitHighlight.position.y = 0.002;
+    gridGroup.add(unitHighlight);
+    scene.add(gridGroup);
+
+    const heroScaleRef = new THREE.Group();
+    {
+      const ghostMat = new THREE.MeshBasicMaterial({ color: 0x39ff88, wireframe: true, transparent: true, opacity: 0.45 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.4, 0.55), ghostMat);
+      body.position.set(-1.15, 0.7, 0);
+      heroScaleRef.add(body);
+      heroScaleRef.visible = false;
+      scene.add(heroScaleRef);
+    }
+
+    const sky03Group = new THREE.Group();
+    scene.add(sky03Group);
+    const floatingAsteroids = [];
+
+    async function loadBlueprintByPath(relPath) {
+      if (IS_HTTP) {
+        const res = await fetch(`../../${relPath}?t=${Date.now()}`);
+        if (res.ok) return await res.json();
+      }
+      if (window.ASSET_INDEX && window.ASSET_INDEX.inlineBlueprints) {
+        return window.ASSET_INDEX.inlineBlueprints[relPath] || null;
+      }
+      return null;
+    }
+
+    async function initSky03Asteroids() {
+      const paths = {
+        large:  'assets/env/sky_03a_asteroid_large.voxel.json',
+        medium: 'assets/env/sky_03b_asteroid_medium.voxel.json',
+        small:  'assets/env/sky_03c_asteroid_small.voxel.json',
+      };
+      const templates = {};
+      for (const [k, p] of Object.entries(paths)) {
+        try {
+          const bp = await loadBlueprintByPath(p);
+          if (!bp) continue;
+          const voxels = expandVoxelBlueprint(bp);
+          const { group } = buildVoxelMesh(voxels, `sky03_${k}`);
+          const mesh = group.children[0];
+          if (mesh && mesh.geometry) {
+            mesh.geometry.computeBoundingBox();
+            const c = new THREE.Vector3();
+            mesh.geometry.boundingBox.getCenter(c);
+            mesh.geometry.translate(-c.x, -c.y, -c.z);
+            templates[k] = mesh.geometry;
+          }
+        } catch (err) {
+          console.warn('SKY-03 load failed:', p, err);
+        }
+      }
+      if (!Object.keys(templates).length) return;
+      const mat = createMasterMaterial(masterTextures, false);
+
+      // Perimeter asteroid placements visible around the 45° iso view (mirroring reference_concept.jpg)
+      // Note: default 45° iso camera sits at (+x, +y, +z) looking at (0, 0.5, 0),
+      // so screen-right is (+x, -z) direction and screen-left is (-x, +z) direction, behind center is (-x, -z).
+      const layout = [
+        // Top-right hero large asteroid + 2 companion tiny cubes
+        { kind: 'large',  pos: [ 0.6,  1.65, -3.1], scale: 0.72, amp: 0.10, freq: 0.55, rot: [0.06, 0.15, 0.04], phase: 0.4 },
+        { kind: 'small',  pos: [-0.25, 2.05, -2.5], scale: 0.55, amp: 0.08, freq: 0.85, rot: [0.18, -0.22, 0.12], phase: 1.7 },
+        { kind: 'small',  pos: [ 1.35, 2.15, -3.6], scale: 0.42, amp: 0.07, freq: 0.95, rot: [-0.14, 0.25, 0.08], phase: 3.1 },
+        // Bottom-left large dark floating rock + small pebble
+        { kind: 'large',  pos: [-3.1, -0.35,  0.55], scale: 0.64, amp: 0.09, freq: 0.48, rot: [0.05, -0.11, 0.03], phase: 2.3 },
+        { kind: 'small',  pos: [-2.2, -0.55,  1.25], scale: 0.45, amp: 0.07, freq: 0.78, rot: [0.12, 0.18, -0.09], phase: 4.0 },
+        // Top-left medium jagged chunks
+        { kind: 'medium', pos: [-3.2,  1.45, -1.2], scale: 0.78, amp: 0.10, freq: 0.62, rot: [-0.07, 0.16, 0.05], phase: 0.9 },
+        { kind: 'small',  pos: [-2.4,  1.95, -2.1], scale: 0.52, amp: 0.07, freq: 0.92, rot: [0.15, -0.19, 0.11], phase: 5.1 },
+        // Lower-right medium & small drifting fragments
+        { kind: 'medium', pos: [ 1.85, -0.45, -2.2], scale: 0.68, amp: 0.08, freq: 0.58, rot: [0.08, -0.15, -0.06], phase: 2.9 },
+        { kind: 'small',  pos: [ 1.2,  -0.85, -1.4], scale: 0.46, amp: 0.06, freq: 0.88, rot: [-0.16, 0.21, 0.10], phase: 1.2 },
+        // Far center-top depth rock
+        { kind: 'medium', pos: [-1.8,  2.25, -3.5], scale: 0.65, amp: 0.09, freq: 0.52, rot: [0.04, 0.12, -0.05], phase: 3.8 },
+      ];
+
+      for (const cfg of layout) {
+        const geo = templates[cfg.kind] || templates.large || templates.medium || templates.small;
+        if (!geo) continue;
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+        m.scale.setScalar(cfg.scale);
+        m.rotation.set(cfg.phase * 0.7, cfg.phase * 1.1, cfg.phase * 0.4);
+        sky03Group.add(m);
+        floatingAsteroids.push({ mesh: m, baseY: cfg.pos[1], amp: cfg.amp, freq: cfg.freq, rot: cfg.rot, phase: cfg.phase });
+      }
+    }
+
+    const assetRoot = new THREE.Group();
+    scene.add(assetRoot);
+
+    let currentEntry = null;
+    let isWireframe = false;
+    let autoSpin = false;
+    let lastVoxelStats = { tris: 0, voxels: 0, dimVox: [0,0,0] };
+    let activeRig = null;
+    let animMode = 'jog'; // 'idle' | 'jog' | 'attack' | 'apose'
+    let animSpeed = 1.0;
+    let equipWeapons = true;
+    let showcaseMode = false;
+    let showcaseTimer = 0;
+    let cachedWeaponMeshes = null;
+
+    // ==================== 3. Voxel Mesher (Greedy Meshing) ====================
+    function buildVoxelMesh(voxelsList, meshName, customRgba = null, customMaterials = null, voxelSize = VOXEL_SIZE) {
+      if (!voxelsList.length) return { group: new THREE.Group(), stats: { tris: 0, voxels: 0, dimVox: [0,0,0] } };
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      const map = new Map();
+      for (const [x, y, z, c] of voxelsList) {
+        if (!c) continue;
+        const ix = Math.round(x), iy = Math.round(y), iz = Math.round(z);
+        minX = Math.min(minX, ix); maxX = Math.max(maxX, ix);
+        minY = Math.min(minY, iy); maxY = Math.max(maxY, iy);
+        minZ = Math.min(minZ, iz); maxZ = Math.max(maxZ, iz);
+        map.set(`${ix},${iy},${iz}`, c);
+      }
+      const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
+      const grid = new Uint8Array(sx * sy * sz);
+      const idxOf = (x, y, z) => (x + sx * (z + sz * y));
+      for (const [k, c] of map.entries()) {
+        const [x, y, z] = k.split(',').map(Number);
+        grid[idxOf(x - minX, y - minY, z - minZ)] = c;
+      }
+
+      const positions = [], normals = [], uvs = [], indices = [];
+      const dims = [sx, sy, sz];
+      const getAt = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) ? 0 : grid[idxOf(x, y, z)];
+
+      for (let d = 0; d < 3; d++) {
+        const u = (d + 1) % 3, v = (d + 2) % 3;
+        const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
+        const mask = new Int16Array(dims[u] * dims[v]);
+
+        for (x[d] = -1; x[d] < dims[d]; ) {
+          let n = 0;
+          for (x[v] = 0; x[v] < dims[v]; x[v]++) {
+            for (x[u] = 0; x[u] < dims[u]; x[u]++) {
+              const a = x[d] >= 0 ? getAt(x[0], x[1], x[2]) : 0;
+              const b = x[d] < dims[d] - 1 ? getAt(x[0] + q[0], x[1] + q[1], x[2] + q[2]) : 0;
+              mask[n++] = (a !== 0 && b !== 0) ? 0 : (a !== 0 ? a : (b !== 0 ? -b : 0));
+            }
+          }
+          x[d]++;
+          n = 0;
+          for (let j = 0; j < dims[v]; j++) {
+            for (let i = 0; i < dims[u]; ) {
+              const c = mask[n];
+              if (c !== 0) {
+                let w = 1; while (i + w < dims[u] && mask[n + w] === c) w++;
+                let h = 1, done = false;
+                while (j + h < dims[v]) {
+                  for (let k = 0; k < w; k++) { if (mask[n + k + h * dims[u]] !== c) { done = true; break; } }
+                  if (done) break; h++;
+                }
+                x[u] = i; x[v] = j;
+                const du = [0, 0, 0]; du[u] = w;
+                const dv = [0, 0, 0]; dv[v] = h;
+                const backFace = c < 0, colorIdx = Math.abs(c), uvX = (colorIdx - 0.5) / 256.0;
+                const norm = [0, 0, 0]; norm[d] = backFace ? -1 : 1;
+                const cx = sx / 2, cz = sz / 2;
+                const p0 = [(x[0] - cx) * voxelSize, x[1] * voxelSize, (x[2] - cz) * voxelSize];
+                const p1 = [(x[0] + du[0] - cx) * voxelSize, (x[1] + du[1]) * voxelSize, (x[2] + du[2] - cz) * voxelSize];
+                const p2 = [(x[0] + du[0] + dv[0] - cx) * voxelSize, (x[1] + du[1] + dv[1]) * voxelSize, (x[2] + du[2] + dv[2] - cz) * voxelSize];
+                const p3 = [(x[0] + dv[0] - cx) * voxelSize, (x[1] + dv[1]) * voxelSize, (x[2] + dv[2] - cz) * voxelSize];
+                const baseVert = positions.length / 3;
+                positions.push(...p0, ...p1, ...p2, ...p3);
+                for (let k = 0; k < 4; k++) { normals.push(...norm); uvs.push(uvX, 0.5); }
+                if (!backFace) indices.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
+                else indices.push(baseVert, baseVert + 2, baseVert + 1, baseVert, baseVert + 3, baseVert + 2);
+                for (let l = 0; l < h; l++) for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
+                i += w; n += w;
+              } else { i++; n++; }
+            }
+          }
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeBoundingBox();
+
+      const textures = customRgba ? createPaletteTextures(customRgba, customMaterials) : masterTextures;
+      const mesh = new THREE.Mesh(geo, createMasterMaterial(textures, isWireframe));
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = meshName;
+      const group = new THREE.Group(); group.add(mesh);
+      return { group, stats: { tris: indices.length / 3, voxels: map.size, dimVox: [sx, sy, sz] } };
+    }
+
+    function expandVoxelBlueprint(json) {
+      const voxels = [];
+      if (Array.isArray(json.boxes)) {
+        for (const b of json.boxes) {
+          const [x0, y0, z0] = b.from, [x1, y1, z1] = b.to;
+          const c = b.color, hollow = !!b.hollow;
+          for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+            for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
+              for (let z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
+                if (hollow && x > x0 && x < x1 && y > y0 && y < y1 && z > z0 && z < z1) continue;
+                voxels.push([x, y, z, c]);
+              }
+            }
+          }
+        }
+      }
+      if (Array.isArray(json.voxels)) {
+        const dedup = new Map();
+        for (const v of voxels) dedup.set(`${v[0]},${v[1]},${v[2]}`, v[3]);
+        for (const v of json.voxels) {
+          const k = `${v[0]},${v[1]},${v[2]}`;
+          if (v[3] === 0) dedup.delete(k); else dedup.set(k, v[3]);
+        }
+        const merged = [];
+        for (const [k, c] of dedup.entries()) {
+          const [x, y, z] = k.split(',').map(Number);
+          merged.push([x, y, z, c]);
+        }
+        return merged;
+      }
+      return voxels;
+    }
+
+    function parseMagicaVoxel(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const readStr = (off, len) => { let s = ''; for (let i = 0; i < len; i++) s += String.fromCharCode(view.getUint8(off + i)); return s; };
+      const readVoxString = (off) => {
+        const len = view.getInt32(off, true);
+        return [readStr(off + 4, len), off + 4 + len];
+      };
+      const readVoxDict = (off) => {
+        const count = view.getInt32(off, true);
+        let p = off + 4;
+        const dict = {};
+        for (let i = 0; i < count; i++) {
+          let k, v;
+          [k, p] = readVoxString(p);
+          [v, p] = readVoxString(p);
+          dict[k] = v;
+        }
+        return [dict, p];
+      };
+
+      if (readStr(0, 4) !== 'VOX ') throw new Error('无效的 .vox 文件头');
+      let offset = 8;
+      const models = [];
+      let pendingSize = [0, 0, 0];
+      const trnNodes = new Map();
+      const grpNodes = new Map();
+      const shpNodes = new Map();
+      let rgba = null;
+      const materials = new Map();
+
+      function readChunks(endOffset) {
+        while (offset < endOffset) {
+          const id = readStr(offset, 4);
+          const contentSize = view.getInt32(offset + 4, true), childrenSize = view.getInt32(offset + 8, true);
+          offset += 12; const contentEnd = offset + contentSize;
+          if (id === 'SIZE') {
+            pendingSize = [view.getInt32(offset, true), view.getInt32(offset + 4, true), view.getInt32(offset + 8, true)];
+          } else if (id === 'XYZI') {
+            const num = view.getInt32(offset, true); let p = offset + 4;
+            const list = [];
+            for (let i = 0; i < num; i++) {
+              list.push([view.getUint8(p), view.getUint8(p+1), view.getUint8(p+2), view.getUint8(p+3)]);
+              p += 4;
+            }
+            models.push({ size: pendingSize, voxels: list });
+          } else if (id === 'nTRN') {
+            const nid = view.getInt32(offset, true);
+            const [attrs, p1] = readVoxDict(offset + 4);
+            const childId = view.getInt32(p1, true);
+            const numFrames = view.getInt32(p1 + 12, true);
+            let t = [0, 0, 0];
+            if (numFrames > 0) {
+              const [fAttrs] = readVoxDict(p1 + 16);
+              if (fAttrs._t) t = fAttrs._t.split(' ').map(Number);
+            }
+            trnNodes.set(nid, { name: attrs._name || `node_${nid}`, childId, t });
+          } else if (id === 'nGRP') {
+            const nid = view.getInt32(offset, true);
+            const [, p1] = readVoxDict(offset + 4);
+            const nCh = view.getInt32(p1, true);
+            const children = [];
+            for (let i = 0; i < nCh; i++) children.push(view.getInt32(p1 + 4 + i * 4, true));
+            grpNodes.set(nid, children);
+          } else if (id === 'nSHP') {
+            const nid = view.getInt32(offset, true);
+            const [, p1] = readVoxDict(offset + 4);
+            const nM = view.getInt32(p1, true);
+            let p2 = p1 + 4;
+            const mids = [];
+            for (let i = 0; i < nM; i++) {
+              const mid = view.getInt32(p2, true);
+              [, p2] = readVoxDict(p2 + 4);
+              mids.push(mid);
+            }
+            shpNodes.set(nid, mids);
+          } else if (id === 'RGBA') {
+            rgba = [];
+            for (let i = 0; i < 256; i++) { const p = offset + i * 4; rgba.push([view.getUint8(p), view.getUint8(p+1), view.getUint8(p+2)]); }
+          } else if (id === 'MATL') {
+            const mid = view.getInt32(offset, true);
+            const [props] = readVoxDict(offset + 4);
+            materials.set(mid, {
+              type: props._type || '_diffuse',
+              weight: props._weight ? parseFloat(props._weight) : 0,
+              rough: props._rough ? parseFloat(props._rough) : 0.8,
+              metal: props._metal ? parseFloat(props._metal) : undefined,
+              emit: props._emit ? parseFloat(props._emit) : undefined,
+              flux: props._flux ? parseFloat(props._flux) : undefined,
+            });
+          }
+          offset = contentEnd;
+          if (childrenSize > 0) readChunks(offset + childrenSize);
+        }
+      }
+      readChunks(arrayBuffer.byteLength);
+
+      // Reconstruct world voxels from MagicaVoxel 0.99 scene graph (Z-up -> Three.js Y-up: x, z, -y)
+      const voxels = [];
+      const parts = [];
+      function walk(nid, tx, ty, tz, curName) {
+        if (trnNodes.has(nid)) {
+          const n = trnNodes.get(nid);
+          walk(n.childId, tx + n.t[0], ty + n.t[1], tz + n.t[2], n.name || curName);
+        } else if (grpNodes.has(nid)) {
+          for (const cid of grpNodes.get(nid)) walk(cid, tx, ty, tz, curName);
+        } else if (shpNodes.has(nid)) {
+          for (const mid of shpNodes.get(nid)) {
+            const m = models[mid];
+            if (!m) continue;
+            const ox = Math.floor(m.size[0] / 2), oy = Math.floor(m.size[1] / 2), oz = Math.floor(m.size[2] / 2);
+            const partVox = [];
+            for (const [lx, ly, lz, c] of m.voxels) {
+              const wx = tx + lx - ox;
+              const wy = ty + ly - oy;
+              const wz = tz + lz - oz;
+              const entry = [wx, wz, -wy, c];
+              voxels.push(entry);
+              partVox.push(entry);
+            }
+            parts.push({ name: curName, voxels: partVox });
+          }
+        }
+      }
+
+      if (trnNodes.has(0)) {
+        walk(0, 0, 0, 0, 'root');
+      } else {
+        models.forEach((m, idx) => {
+          const partVox = [];
+          for (const [lx, ly, lz, c] of m.voxels) {
+            const entry = [lx, lz, -ly, c];
+            voxels.push(entry);
+            partVox.push(entry);
+          }
+          parts.push({ name: `part_${idx}`, voxels: partVox });
+        });
+      }
+      return { voxels, parts, rgba, materials };
+    }
+
+    // Build Greedy-Meshed geometry for a subset of voxels positioned in exact shared world coordinates
+    function buildVoxelGeometryInGlobalSpace(voxelsList, globalOrigin, voxelSize) {
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      const map = new Map();
+      for (const [x, y, z, c] of voxelsList) {
+        if (!c) continue;
+        const ix = Math.round(x), iy = Math.round(y), iz = Math.round(z);
+        minX = Math.min(minX, ix); maxX = Math.max(maxX, ix);
+        minY = Math.min(minY, iy); maxY = Math.max(maxY, iy);
+        minZ = Math.min(minZ, iz); maxZ = Math.max(maxZ, iz);
+        map.set(`${ix},${iy},${iz}`, c);
+      }
+      const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
+      const grid = new Uint8Array(sx * sy * sz);
+      const idxOf = (x, y, z) => (x + sx * (z + sz * y));
+      for (const [k, c] of map.entries()) {
+        const [x, y, z] = k.split(',').map(Number);
+        grid[idxOf(x - minX, y - minY, z - minZ)] = c;
+      }
+
+      const positions = [], normals = [], uvs = [], indices = [];
+      const dims = [sx, sy, sz];
+      const getAt = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) ? 0 : grid[idxOf(x, y, z)];
+      const ox = minX - globalOrigin[0], oy = minY - globalOrigin[1], oz = minZ - globalOrigin[2];
+
+      for (let d = 0; d < 3; d++) {
+        const u = (d + 1) % 3, v = (d + 2) % 3;
+        const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
+        const mask = new Int16Array(dims[u] * dims[v]);
+        for (x[d] = -1; x[d] < dims[d]; ) {
+          let n = 0;
+          for (x[v] = 0; x[v] < dims[v]; x[v]++) {
+            for (x[u] = 0; x[u] < dims[u]; x[u]++) {
+              const a = x[d] >= 0 ? getAt(x[0], x[1], x[2]) : 0;
+              const b = x[d] < dims[d] - 1 ? getAt(x[0] + q[0], x[1] + q[1], x[2] + q[2]) : 0;
+              mask[n++] = (a !== 0 && b !== 0) ? 0 : (a !== 0 ? a : (b !== 0 ? -b : 0));
+            }
+          }
+          x[d]++; n = 0;
+          for (let j = 0; j < dims[v]; j++) {
+            for (let i = 0; i < dims[u]; ) {
+              const c = mask[n];
+              if (c !== 0) {
+                let w = 1; while (i + w < dims[u] && mask[n + w] === c) w++;
+                let h = 1, done = false;
+                while (j + h < dims[v]) {
+                  for (let k = 0; k < w; k++) { if (mask[n + k + h * dims[u]] !== c) { done = true; break; } }
+                  if (done) break; h++;
+                }
+                x[u] = i; x[v] = j;
+                const du = [0, 0, 0]; du[u] = w;
+                const dv = [0, 0, 0]; dv[v] = h;
+                const backFace = c < 0, colorIdx = Math.abs(c), uvX = (colorIdx - 0.5) / 256.0;
+                const norm = [0, 0, 0]; norm[d] = backFace ? -1 : 1;
+                const p0 = [(x[0] + ox) * voxelSize, (x[1] + oy) * voxelSize, (x[2] + oz) * voxelSize];
+                const p1 = [(x[0] + du[0] + ox) * voxelSize, (x[1] + du[1] + oy) * voxelSize, (x[2] + du[2] + oz) * voxelSize];
+                const p2 = [(x[0] + du[0] + dv[0] + ox) * voxelSize, (x[1] + du[1] + dv[1] + oy) * voxelSize, (x[2] + du[2] + dv[2] + oz) * voxelSize];
+                const p3 = [(x[0] + dv[0] + ox) * voxelSize, (x[1] + dv[1] + oy) * voxelSize, (x[2] + dv[2] + oz) * voxelSize];
+                const baseVert = positions.length / 3;
+                positions.push(...p0, ...p1, ...p2, ...p3);
+                for (let k = 0; k < 4; k++) { normals.push(...norm); uvs.push(uvX, 0.5); }
+                if (!backFace) indices.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
+                else indices.push(baseVert, baseVert + 2, baseVert + 1, baseVert, baseVert + 3, baseVert + 2);
+                for (let l = 0; l < h; l++) for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
+                i += w; n += w;
+              } else { i++; n++; }
+            }
+          }
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeBoundingBox();
+      return { geo, tris: indices.length / 3, voxels: map.size };
+    }
+
+    async function loadWeaponAttachments(voxelSize) {
+      if (cachedWeaponMeshes) {
+        return { sword: cachedWeaponMeshes.sword.clone(), shield: cachedWeaponMeshes.shield.clone() };
+      }
+      if (!IS_HTTP) return null;
+      try {
+        const [sBuf, shBuf] = await Promise.all([
+          fetch(`../../output/vox/Weapon_Sword.vox?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+          fetch(`../../output/vox/Weapon_Shield.vox?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+        ]);
+        if (!sBuf || !shBuf) return null;
+        const sParsed = parseMagicaVoxel(sBuf);
+        const shParsed = parseMagicaVoxel(shBuf);
+        const sBuilt = buildVoxelMesh(sParsed.voxels, 'Equipped_Sword', sParsed.rgba, sParsed.materials, voxelSize);
+        const shBuilt = buildVoxelMesh(shParsed.voxels, 'Equipped_Shield', shParsed.rgba, shParsed.materials, voxelSize);
+
+        // Anchor sword at leather grip center (~y = 3.5 voxels from pommel)
+        const swordGroup = new THREE.Group();
+        const sMesh = sBuilt.group.children[0];
+        sMesh.position.set(0, -3.5 * voxelSize, 0);
+        swordGroup.add(sMesh);
+
+        // Anchor shield at back handle center
+        const shieldGroup = new THREE.Group();
+        const shMesh = shBuilt.group.children[0];
+        shMesh.geometry.computeBoundingBox();
+        const shCenter = new THREE.Vector3();
+        shMesh.geometry.boundingBox.getCenter(shCenter);
+        shMesh.position.set(-shCenter.x, -shCenter.y, -shCenter.z);
+        shieldGroup.add(shMesh);
+
+        cachedWeaponMeshes = { sword: swordGroup, shield: shieldGroup };
+        return { sword: swordGroup.clone(), shield: shieldGroup.clone() };
+      } catch (err) {
+        console.warn('Weapon attachment load skipped:', err);
+        return null;
+      }
+    }
+
+    function createSlashArcVfx() {
+      const geo = new THREE.RingGeometry(0.68, 1.48, 36, 1, -Math.PI * 0.42, Math.PI * 0.92);
+      geo.rotateX(-Math.PI / 2);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0x39ff88,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, 0.96, 0.15);
+      return mesh;
+    }
+
+    async function buildArticulatedHeroRig(parsed, voxelSize) {
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      for (const [x, y, z] of parsed.voxels) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+      }
+      const globalOrigin = [(minX + maxX + 1) / 2, minY, (minZ + maxZ + 1) / 2];
+      const textures = createPaletteTextures(parsed.rgba, parsed.materials);
+      const mat = createMasterMaterial(textures, isWireframe);
+
+      const partData = {};
+      let totalTris = 0, totalVoxels = 0;
+      for (const p of parsed.parts) {
+        const res = buildVoxelGeometryInGlobalSpace(p.voxels, globalOrigin, voxelSize);
+        totalTris += res.tris;
+        totalVoxels += res.voxels;
+        const box = res.geo.boundingBox.clone();
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        partData[p.name] = { geo: res.geo, box, center };
+      }
+
+      const rootRig = new THREE.Group();
+      rootRig.name = 'Hero_Rig';
+      const pelvisY = partData.Leg_L ? partData.Leg_L.box.max.y - 0.04 : 0.65;
+      const upperBody = new THREE.Group();
+      upperBody.position.set(0, pelvisY, 0);
+      rootRig.add(upperBody);
+
+      function mountPart(name, parent, worldPivot) {
+        const d = partData[name];
+        if (!d) return null;
+        const pivot = new THREE.Group();
+        pivot.name = `${name}_Pivot`;
+        const parentWorld = new THREE.Vector3();
+        parent.updateWorldMatrix(true, false);
+        parent.getWorldPosition(parentWorld);
+        pivot.position.set(worldPivot.x - parentWorld.x, worldPivot.y - parentWorld.y, worldPivot.z - parentWorld.z);
+
+        const g = d.geo;
+        g.translate(-worldPivot.x, -worldPivot.y, -worldPivot.z);
+        const mesh = new THREE.Mesh(g, mat);
+        mesh.name = name;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        pivot.add(mesh);
+        parent.add(pivot);
+        return pivot;
+      }
+
+      const torsoPivot = mountPart('Torso', upperBody, new THREE.Vector3(0, pelvisY, 0));
+      const headPivot = partData.Head
+        ? mountPart('Head', upperBody, new THREE.Vector3(partData.Head.center.x, partData.Head.box.min.y, partData.Head.center.z))
+        : null;
+      const armLPivot = partData.Arm_L
+        ? mountPart('Arm_L', upperBody, new THREE.Vector3(partData.Arm_L.box.min.x + 0.06, partData.Arm_L.box.max.y - 0.10, partData.Arm_L.center.z))
+        : null;
+      const armRPivot = partData.Arm_R
+        ? mountPart('Arm_R', upperBody, new THREE.Vector3(partData.Arm_R.box.max.x - 0.06, partData.Arm_R.box.max.y - 0.10, partData.Arm_R.center.z))
+        : null;
+      const capePivot = partData.Cape
+        ? mountPart('Cape', upperBody, new THREE.Vector3(partData.Cape.center.x, partData.Cape.box.max.y - 0.03, partData.Cape.box.max.z))
+        : null;
+      const legLPivot = partData.Leg_L
+        ? mountPart('Leg_L', rootRig, new THREE.Vector3(partData.Leg_L.center.x, partData.Leg_L.box.max.y - 0.05, partData.Leg_L.center.z))
+        : null;
+      const legRPivot = partData.Leg_R
+        ? mountPart('Leg_R', rootRig, new THREE.Vector3(partData.Leg_R.center.x, partData.Leg_R.box.max.y - 0.05, partData.Leg_R.center.z))
+        : null;
+
+      // Mount Sword on Arm_R gauntlet & Shield on Arm_L forearm
+      const weaponSockets = [];
+      const weapons = await loadWeaponAttachments(voxelSize);
+      if (weapons && armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
+        const handR = new THREE.Group();
+        handR.position.set(
+          partData.Arm_R.box.min.x + 0.10 - (partData.Arm_R.box.max.x - 0.06),
+          partData.Arm_R.box.min.y + 0.08 - (partData.Arm_R.box.max.y - 0.10),
+          0.08
+        );
+        weapons.sword.rotation.set(Math.PI * 0.40, 0, -0.18);
+        handR.add(weapons.sword);
+        armRPivot.add(handR);
+        weaponSockets.push(handR);
+
+        const handL = new THREE.Group();
+        handL.position.set(
+          partData.Arm_L.box.max.x - 0.02 - (partData.Arm_L.box.min.x + 0.06),
+          partData.Arm_L.box.min.y + 0.18 - (partData.Arm_L.box.max.y - 0.10),
+          0.12
+        );
+        weapons.shield.rotation.set(-0.08, Math.PI * 0.32, 0.12);
+        handL.add(weapons.shield);
+        armLPivot.add(handL);
+        weaponSockets.push(handL);
+      }
+
+      const slashArc = createSlashArcVfx();
+      rootRig.add(slashArc);
+
+      const rig = {
+        rootRig,
+        upperBody,
+        pelvisY,
+        torso: torsoPivot,
+        head: headPivot,
+        armL: armLPivot,
+        armR: armRPivot,
+        cape: capePivot,
+        legL: legLPivot,
+        legR: legRPivot,
+        weaponSockets,
+        slashArc,
+        t: 0,
+      };
+      for (const ws of weaponSockets) ws.visible = equipWeapons && animMode !== 'apose';
+
+      const dimVox = [maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1];
+      return { group: rootRig, rig, stats: { tris: totalTris, voxels: totalVoxels, dimVox } };
+    }
+
+    function updateHeroAnimation(rig, dt) {
+      if (!rig) return;
+      rig.t += dt * animSpeed;
+      const t = rig.t;
+
+      // Reset weapon visibility (hide in A-Pose so rigging gaps are unobstructed)
+      for (const ws of rig.weaponSockets) ws.visible = equipWeapons && animMode !== 'apose';
+      rig.slashArc.material.opacity = 0;
+
+      if (animMode === 'apose') {
+        rig.rootRig.position.set(0, 0, 0);
+        rig.upperBody.position.set(0, rig.pelvisY, 0);
+        rig.upperBody.rotation.set(0, 0, 0);
+        if (rig.head) rig.head.rotation.set(0, 0, 0);
+        if (rig.armL) rig.armL.rotation.set(0, 0, 0);
+        if (rig.armR) rig.armR.rotation.set(0, 0, 0);
+        if (rig.legL) rig.legL.rotation.set(0, 0, 0);
+        if (rig.legR) rig.legR.rotation.set(0, 0, 0);
+        if (rig.cape) rig.cape.rotation.set(0, 0, 0);
+        return;
+      }
+
+      if (animMode === 'idle') {
+        // Heroic combat idle (inspired by FRONT Idle & 3/4 reference)
+        const breath = Math.sin(t * 2.4);
+        rig.rootRig.position.set(0, 0, 0);
+        rig.upperBody.position.set(0, rig.pelvisY + breath * 0.018, 0);
+        rig.upperBody.rotation.set(0.05 + breath * 0.025, -0.18 + Math.sin(t * 1.1) * 0.05, 0);
+        if (rig.head) rig.head.rotation.set(-0.04 - breath * 0.02, 0.18 + Math.sin(t * 0.85) * 0.14, 0);
+        // Shield arm slightly raised forward; sword arm poised ready
+        if (rig.armL) rig.armL.rotation.set(-0.52 + breath * 0.05, 0.22, 0.16);
+        if (rig.armR) rig.armR.rotation.set(-0.34 - breath * 0.05, -0.18, -0.18);
+        if (rig.legL) rig.legL.rotation.set(-0.06, 0.08, 0.04);
+        if (rig.legR) rig.legR.rotation.set(0.08, -0.08, -0.04);
+        // Gentle billowing cape in cosmic breeze
+        if (rig.cape) rig.cape.rotation.set(0.16 + Math.sin(t * 2.1 - 0.5) * 0.07, 0, Math.sin(t * 1.3) * 0.03);
+        return;
+      }
+
+      if (animMode === 'jog') {
+        // Energetic forward-leaning Jog (inspired directly by SIDE Jog reference with streaming cape!)
+        const w = t * 7.8;
+        const stride = Math.sin(w);
+        const hop = Math.abs(Math.cos(w));
+        rig.rootRig.position.set(0, hop * 0.10, 0);
+        rig.upperBody.position.set(0, rig.pelvisY, 0);
+        rig.upperBody.rotation.set(0.28 + Math.sin(w * 2) * 0.035, stride * 0.18, -stride * 0.04);
+        if (rig.head) rig.head.rotation.set(-0.20 + Math.sin(w * 2) * 0.03, -stride * 0.10, 0);
+        // Counter-phase leg stride & arm pump
+        if (rig.legL) rig.legL.rotation.set(-stride * 0.78, 0, 0.04);
+        if (rig.legR) rig.legR.rotation.set(stride * 0.78, 0, -0.04);
+        if (rig.armL) rig.armL.rotation.set(stride * 0.62 - 0.22, 0.10, 0.12);
+        if (rig.armR) rig.armR.rotation.set(-stride * 0.62 - 0.22, -0.10, -0.12);
+        // Streaming wind-swept cape flying backward while jogging!
+        if (rig.cape) rig.cape.rotation.set(0.76 + Math.sin(w * 2 - 0.7) * 0.13, 0, Math.sin(w) * 0.06);
+        return;
+      }
+
+      if (animMode === 'attack') {
+        // Rhythmic 1.15s sword cleave loop with glowing emerald slash arc
+        const cycle = (t % 1.15) / 1.15;
+        let torsoYaw = 0, armRX = -0.35, armRY = 0, armRZ = -0.18, armLX = -0.5, capeX = 0.22;
+        let slashAlpha = 0, slashRotY = 0;
+
+        if (cycle < 0.28) {
+          // Wind-up: pull sword arm back & coil torso right
+          const p = cycle / 0.28;
+          const ease = p * p * (3 - 2 * p);
+          torsoYaw = -0.55 * ease;
+          armRX = -0.35 - 1.15 * ease;
+          armRZ = -0.18 - 0.45 * ease;
+          armLX = -0.50 - 0.20 * ease;
+          capeX = 0.22 + 0.28 * ease;
+        } else if (cycle < 0.52) {
+          // Explosive forward horizontal cleave!
+          const p = (cycle - 0.28) / 0.24;
+          const ease = 1 - Math.pow(1 - p, 3);
+          torsoYaw = -0.55 + 1.25 * ease;
+          armRX = -1.50 + 1.95 * ease;
+          armRY = 0.85 * ease;
+          armRZ = -0.63 + 0.55 * ease;
+          armLX = -0.70 + 0.35 * ease;
+          capeX = 0.50 + 0.32 * Math.sin(p * Math.PI);
+          slashAlpha = Math.sin(p * Math.PI) * 0.92;
+          slashRotY = -0.7 + 1.65 * ease;
+        } else {
+          // Smooth follow-through recovery
+          const p = (cycle - 0.52) / 0.48;
+          const ease = p * p * (3 - 2 * p);
+          torsoYaw = 0.70 * (1 - ease) - 0.14 * ease;
+          armRX = 0.45 * (1 - ease) - 0.35 * ease;
+          armRY = 0.85 * (1 - ease);
+          armRZ = -0.08 * (1 - ease) - 0.18 * ease;
+          armLX = -0.35 * (1 - ease) - 0.50 * ease;
+          capeX = 0.42 * (1 - ease) + 0.18 * ease;
+        }
+
+        rig.rootRig.position.set(0, Math.sin(cycle * Math.PI) * 0.04, 0);
+        rig.upperBody.position.set(0, rig.pelvisY, 0);
+        rig.upperBody.rotation.set(0.14, torsoYaw, 0);
+        if (rig.head) rig.head.rotation.set(-0.08, -torsoYaw * 0.45, 0);
+        if (rig.armR) rig.armR.rotation.set(armRX, armRY, armRZ);
+        if (rig.armL) rig.armL.rotation.set(armLX, 0.25, 0.20);
+        if (rig.legL) rig.legL.rotation.set(-0.18, 0.1, 0.05);
+        if (rig.legR) rig.legR.rotation.set(0.22, -0.1, -0.05);
+        if (rig.cape) rig.cape.rotation.set(capeX, -torsoYaw * 0.35, -torsoYaw * 0.15);
+
+        rig.slashArc.material.opacity = slashAlpha;
+        rig.slashArc.rotation.set(0.15, slashRotY, -0.12);
+      }
+    }
+
+    // ==================== 4. Path-Indexed Asset Loading ====================
+    let manifestData = { categories: [], assets: [] };
+    let inlineBlueprints = {};
+    let selectedCategory = 'all';
+    let searchQuery = '';
+
+    async function loadManifestIndex() {
+      if (IS_HTTP) {
+        try {
+          const res = await fetch(`../../assets/manifest.json?t=${Date.now()}`);
+          if (res.ok) {
+            manifestData = await res.json();
+            inlineBlueprints = {};
+            renderCategoryTabs();
+            renderAssetList();
+            return;
+          }
+        } catch (err) {
+          console.warn('HTTP manifest load failed, falling back to asset_index.js', err);
+        }
+      }
+      if (window.ASSET_INDEX && window.ASSET_INDEX.manifest) {
+        manifestData = window.ASSET_INDEX.manifest;
+        inlineBlueprints = window.ASSET_INDEX.inlineBlueprints || {};
+      }
+      renderCategoryTabs();
+      renderAssetList();
+    }
+
+    function renderCategoryTabs() {
+      const wrap = document.getElementById('cat-tabs');
+      wrap.innerHTML = '';
+      const allCount = manifestData.assets.length;
+      const tabs = [{ key: 'all', label: `全部 (${allCount})` }];
+      for (const cat of (manifestData.categories || [])) {
+        const cnt = manifestData.assets.filter(a => a.category === cat.key).length;
+        tabs.push({ key: cat.key, label: `${cat.label} (${cnt})` });
+      }
+      tabs.forEach(t => {
+        const el = document.createElement('button');
+        el.className = 'cat-tab' + (selectedCategory === t.key ? ' active' : '');
+        el.textContent = t.label;
+        el.onclick = () => { selectedCategory = t.key; renderCategoryTabs(); renderAssetList(); };
+        wrap.appendChild(el);
+      });
+    }
+
+    function renderAssetList() {
+      const listEl = document.getElementById('asset-list');
+      listEl.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = manifestData.assets.filter(a => {
+        if (selectedCategory !== 'all' && a.category !== selectedCategory) return false;
+        if (q && !(`${a.id} ${a.name} ${a.path}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById('index-count').textContent = `${filtered.length} / ${manifestData.assets.length} 项`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty-tip">该分类下暂无资产。<br>产出文件到 assets/ 后运行 <code>build_asset_index.py</code> 即可出现。</div>`;
+        return;
+      }
+
+      filtered.forEach(entry => {
+        const item = document.createElement('div');
+        item.className = 'asset-item' + (currentEntry && currentEntry.path === entry.path ? ' active' : '');
+        item.innerHTML = `
+          <div class="asset-row-top">
+            <div class="asset-title-wrap">
+              <span class="id-badge">${entry.id}</span>
+              <span class="asset-name" title="${entry.name}">${entry.name}</span>
+            </div>
+            <span class="fmt-badge">${entry.format}</span>
+          </div>
+          <div class="asset-path" title="${entry.path}">${entry.path}</div>
+        `;
+        item.onclick = () => loadIndexedAsset(entry);
+        listEl.appendChild(item);
+      });
+    }
+
+    function clearAsset() {
+      while (assetRoot.children.length) assetRoot.remove(assetRoot.children[0]);
+    }
+
+    function countTriangles(obj) {
+      let tris = 0;
+      obj.traverse(o => {
+        if (o.isMesh && o.geometry) {
+          const g = o.geometry;
+          tris += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+        }
+      });
+      return Math.round(tris);
+    }
+
+    function setBudgetSelect(val) {
+      const sel = document.getElementById('budget-category');
+      const opts = Array.from(sel.options).map(o => Number(o.value));
+      const nearest = opts.reduce((a, b) => Math.abs(b - val) < Math.abs(a - val) ? b : a, opts[0]);
+      sel.value = String(nearest);
+    }
+
+    function updateStatsUI(entry, tris, voxels, dimVox) {
+      document.getElementById('active-asset-pill').innerHTML = `当前: <strong>[${entry.id}] ${entry.name}</strong>`;
+      document.getElementById('stat-tris').textContent = tris.toLocaleString();
+      document.getElementById('stat-voxels').textContent = voxels ? voxels.toLocaleString() : 'N/A';
+
+      const descEl = document.getElementById('asset-desc');
+      if (entry.description) { descEl.style.display = 'block'; descEl.textContent = entry.description; }
+      else { descEl.style.display = 'none'; }
+
+      const box = new THREE.Box3().setFromObject(assetRoot);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      document.getElementById('stat-dim-m').textContent = `${size.x.toFixed(2)}×${size.y.toFixed(2)}×${size.z.toFixed(2)}`;
+      document.getElementById('stat-dim-vox').textContent = dimVox
+        ? `${dimVox[0]}×${dimVox[1]}×${dimVox[2]}`
+        : `${Math.round(size.x*16)}×${Math.round(size.y*16)}×${Math.round(size.z*16)}`;
+
+      setBudgetSelect(entry.budget || 1500);
+      lastVoxelStats = { tris, voxels, dimVox };
+      refreshBudgetBar();
+    }
+
+    function refreshBudgetBar() {
+      const limit = Number(document.getElementById('budget-category').value);
+      const pct = Math.round((lastVoxelStats.tris / limit) * 100);
+      const fill = document.getElementById('budget-fill');
+      const status = document.getElementById('budget-status');
+      fill.style.width = `${Math.min(100, pct)}%`;
+      document.getElementById('budget-label').textContent = `预算占用: ${pct}% (${lastVoxelStats.tris}/${limit})`;
+      if (pct <= 75) {
+        fill.style.background = 'var(--green)'; status.style.color = 'var(--green)'; status.textContent = '优秀（移动端友好）';
+      } else if (pct <= 100) {
+        fill.style.background = 'var(--gold)'; status.style.color = 'var(--gold)'; status.textContent = '接近上限';
+      } else {
+        fill.style.background = 'var(--magenta)'; status.style.color = 'var(--magenta)'; status.textContent = '超出预算（需减面）';
+      }
+    }
+
+    function frameCamera(preset = 'iso') {
+      const box = new THREE.Box3().setFromObject(assetRoot);
+      const center = new THREE.Vector3(0, 0.8, 0), size = new THREE.Vector3(1.5, 1.8, 1.5);
+      if (!box.isEmpty()) { box.getCenter(center); box.getSize(size); }
+      const radius = Math.max(size.length() * 0.65, 1.15);
+      const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.86;
+      controls.target.copy(center);
+      if (preset === 'iso') camera.position.set(center.x + dist * 0.62, center.y + dist * 0.42, center.z + dist * 0.68);
+      else if (preset === 'front') camera.position.set(center.x, center.y + dist * 0.08, center.z + dist);
+      else if (preset === 'side') camera.position.set(center.x - dist, center.y + dist * 0.08, center.z + dist * 0.05);
+      else if (preset === 'back') camera.position.set(center.x + dist * 0.25, center.y + dist * 0.14, center.z - dist * 0.96);
+      else if (preset === 'top') camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
+      controls.update();
+    }
+
+    async function loadIndexedAsset(entry) {
+      currentEntry = entry;
+      renderAssetList();
+      const url = `../../${entry.path}?t=${Date.now()}`;
+      const fmt = entry.format.toLowerCase();
+
+      try {
+        if (fmt === 'voxel.json') {
+          let bp = null;
+          if (IS_HTTP) {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            bp = await res.json();
+          } else {
+            bp = inlineBlueprints[entry.path];
+            if (!bp) throw new Error('离线索引中缺少该蓝图，请运行 scripts/build_asset_index.py');
+          }
+          clearAsset();
+          activeRig = null;
+          const voxels = expandVoxelBlueprint(bp);
+          const { group, stats } = buildVoxelMesh(voxels, entry.id.toLowerCase());
+          assetRoot.add(group);
+          updateStatsUI(entry, stats.tris, stats.voxels, stats.dimVox);
+          frameCamera('iso');
+          showToast(`已加载 [${entry.id}] ${entry.name}`);
+        } else {
+          if (!IS_HTTP) {
+            showToast(`加载 .${fmt} 二进制模型请双击运行 scripts/start_viewer.bat 启动本地服务`);
+            return;
+          }
+          if (fmt === 'vox') {
+            const buf = await (await fetch(url)).arrayBuffer();
+            const parsed = parseMagicaVoxel(buf);
+            clearAsset();
+            activeRig = null;
+            assetRoot.rotation.set(0, 0, 0);
+            const vSize = entry.voxelSize || VOXEL_SIZE;
+            const partNames = new Set(parsed.parts.map(p => p.name));
+            const isHeroRig = partNames.has('Head') && partNames.has('Torso') && partNames.has('Leg_L') && partNames.has('Arm_L');
+            if (isHeroRig) {
+              const built = await buildArticulatedHeroRig(parsed, vSize);
+              assetRoot.add(built.group);
+              activeRig = built.rig;
+              updateStatsUI(entry, built.stats.tris, built.stats.voxels, built.stats.dimVox);
+              frameCamera(animMode === 'jog' ? 'iso' : 'front');
+            } else {
+              const { group, stats } = buildVoxelMesh(parsed.voxels, entry.id.toLowerCase(), parsed.rgba, parsed.materials, vSize);
+              assetRoot.add(group);
+              updateStatsUI(entry, stats.tris, stats.voxels, stats.dimVox);
+              frameCamera('iso');
+            }
+          } else if (fmt === 'glb' || fmt === 'gltf') {
+            const loader = new GLTFLoader();
+            const gltf = await loader.loadAsync(url);
+            clearAsset();
+            activeRig = null;
+            assetRoot.add(gltf.scene);
+            updateStatsUI(entry, countTriangles(gltf.scene), 0, null);
+            frameCamera('iso');
+          } else if (fmt === 'obj') {
+            const loader = new OBJLoader();
+            const obj = await loader.loadAsync(url);
+            clearAsset();
+            activeRig = null;
+            obj.traverse(o => { if (o.isMesh) o.material = createMasterMaterial(masterTextures, isWireframe); });
+            assetRoot.add(obj);
+            updateStatsUI(entry, countTriangles(obj), 0, null);
+            frameCamera('iso');
+          }
+          showToast(`已加载 [${entry.id}] ${entry.name}`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`加载失败 (${entry.path}): ${err.message}`);
+      }
+    }
+
+    // ==================== 5. Export & UI Controls ====================
+    function exportGLB() {
+      if (!currentEntry) return;
+      const exporter = new GLTFExporter();
+      const outName = currentEntry.id.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+      exporter.parse(
+        assetRoot,
+        result => {
+          downloadBlob(new Blob([result], { type: 'model/gltf-binary' }), `${outName}.glb`);
+          showToast(`已导出 Unity URP 模型：${outName}.glb`);
+        },
+        err => showToast(`导出失败：${err.message}`),
+        { binary: true }
+      );
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Palette inspector
+    const palGrid = document.getElementById('palette-grid');
+    const swatchDetail = document.getElementById('swatch-detail');
+    DEFAULT_PALETTE.forEach((c, idx) => {
+      const el = document.createElement('div');
+      el.className = 'swatch' + (c.emissive > 0 ? ' emissive' : '');
+      el.style.background = c.hex;
+      el.title = `#${c.index} ${c.name} (${c.hex})`;
+      el.onclick = () => {
+        document.querySelectorAll('.swatch.selected').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        swatchDetail.innerHTML =
+          `<div><span class="color-dot" style="background:${c.hex}"></span><b>#${c.index} ${c.name}</b> (${c.hex})</div>` +
+          `<div>金属度: <b>${c.metallic}</b> · 粗糙度: <b>${c.roughness}</b> · 自发光: <b style="color:${c.emissive>0?'#00e5ff':'#8b9bc4'}">${c.emissive}</b></div>` +
+          `<div style="color:#cfd9f7">用途：${c.usage}</div>`;
+      };
+      palGrid.appendChild(el);
+      if (idx === 0) el.click();
+    });
+
+    document.getElementById('asset-search').oninput = e => { searchQuery = e.target.value; renderAssetList(); };
+    document.getElementById('btn-refresh-index').onclick = async () => {
+      if (!IS_HTTP) {
+        location.reload();
+        return;
+      }
+      await loadManifestIndex();
+      if (currentEntry) {
+        const refreshed = manifestData.assets.find(a => a.path === currentEntry.path);
+        if (refreshed) loadIndexedAsset(refreshed);
+      }
+      showToast('已刷新资产路径索引');
+    };
+    document.getElementById('btn-export-glb').onclick = () => exportGLB();
+    document.getElementById('budget-category').onchange = () => refreshBudgetBar();
+    document.getElementById('btn-cam-iso').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('iso'); };
+    document.getElementById('btn-cam-front').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('front'); };
+    document.getElementById('btn-cam-side').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('side'); };
+    document.getElementById('btn-cam-back').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('back'); };
+    document.getElementById('btn-cam-top').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('top'); };
+
+    const ANIM_LABELS = { idle: '待机 Idle', jog: '奔跑 Jog', attack: '斩击 Attack', apose: '静态 A-Pose' };
+    function setAnimMode(mode) {
+      animMode = mode;
+      document.getElementById('anim-status').textContent = ANIM_LABELS[mode] || mode;
+      ['idle', 'jog', 'attack', 'apose'].forEach(m => {
+        document.getElementById(`btn-anim-${m}`).classList.toggle('active', m === mode);
+      });
+      if (activeRig) activeRig.t = 0;
+    }
+    document.getElementById('btn-anim-idle').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); setAnimMode('idle'); };
+    document.getElementById('btn-anim-jog').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); setAnimMode('jog'); };
+    document.getElementById('btn-anim-attack').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); setAnimMode('attack'); };
+    document.getElementById('btn-anim-apose').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); setAnimMode('apose'); };
+    document.getElementById('btn-toggle-weapons').onclick = e => {
+      equipWeapons = !equipWeapons;
+      e.target.classList.toggle('active', equipWeapons);
+    };
+    const SHOWCASE_STAGES = [
+      { cam: 'front', mode: 'idle',   label: 'FRONT (Idle)' },
+      { cam: 'iso',   mode: 'idle',   label: '3/4 FRONT (Concept)' },
+      { cam: 'side',  mode: 'jog',    label: 'SIDE (Jog & Cape)' },
+      { cam: 'back',  mode: 'jog',    label: 'BACK (Cape)' },
+      { cam: 'iso',   mode: 'attack', label: 'GAME CAM 45° (Attack)' },
+    ];
+    let showcaseIdx = 0;
+    document.getElementById('btn-anim-showcase').onclick = e => {
+      showcaseMode = !showcaseMode;
+      e.target.classList.toggle('active', showcaseMode);
+      if (showcaseMode) {
+        showcaseIdx = 0;
+        showcaseTimer = 0;
+        const st = SHOWCASE_STAGES[0];
+        setAnimMode(st.mode);
+        frameCamera(st.cam);
+        showToast(`五视角轮播：${st.label}`);
+      }
+    };
+    document.getElementById('sl-anim-speed').oninput = e => {
+      animSpeed = parseFloat(e.target.value);
+      document.getElementById('val-anim-speed').textContent = `${animSpeed.toFixed(2)}x`;
+    };
+
+    document.getElementById('btn-toggle-sky01').onclick = e => {
+      sky01Plane.visible = !sky01Plane.visible;
+      e.target.classList.toggle('active', sky01Plane.visible);
+    };
+    document.getElementById('btn-toggle-sky02').onclick = e => {
+      sky02Group.visible = !sky02Group.visible;
+      e.target.classList.toggle('active', sky02Group.visible);
+    };
+    document.getElementById('btn-toggle-sky03').onclick = e => {
+      sky03Group.visible = !sky03Group.visible;
+      e.target.classList.toggle('active', sky03Group.visible);
+    };
+    document.getElementById('btn-toggle-asset').onclick = e => {
+      assetRoot.visible = !assetRoot.visible;
+      e.target.classList.toggle('active', assetRoot.visible);
+    };
+    let uiHidden = false;
+    function toggleCleanUI() {
+      uiHidden = !uiHidden;
+      document.getElementById('left-panel').style.display = uiHidden ? 'none' : 'flex';
+      document.getElementById('right-panel').style.display = uiHidden ? 'none' : 'flex';
+      document.getElementById('top-bar').style.opacity = uiHidden ? '0.28' : '1';
+      document.getElementById('btn-toggle-ui').classList.toggle('active', uiHidden);
+      if (uiHidden) showToast('已隐藏面板（按 H 键恢复）');
+    }
+    document.getElementById('btn-toggle-ui').onclick = () => toggleCleanUI();
+    window.addEventListener('keydown', e => {
+      if ((e.key === 'h' || e.key === 'H') && document.activeElement.tagName !== 'INPUT') toggleCleanUI();
+    });
+
+    document.getElementById('btn-toggle-grid').onclick = e => { gridGroup.visible = !gridGroup.visible; e.target.classList.toggle('active', gridGroup.visible); };
+    document.getElementById('btn-toggle-hero').onclick = e => { heroScaleRef.visible = !heroScaleRef.visible; e.target.classList.toggle('active', heroScaleRef.visible); };
+    document.getElementById('btn-toggle-wire').onclick = e => {
+      isWireframe = !isWireframe; e.target.classList.toggle('active', isWireframe);
+      assetRoot.traverse(o => { if (o.isMesh && o.material) o.material.wireframe = isWireframe; });
+    };
+    document.getElementById('btn-toggle-spin').onclick = e => { autoSpin = !autoSpin; e.target.classList.toggle('active', autoSpin); };
+
+    document.getElementById('btn-dl-albedo').onclick = () => { masterTextures.albedoCanvas.toBlob(b => downloadBlob(b, 'palette_albedo.png')); showToast('已下载 palette_albedo.png'); };
+    document.getElementById('btn-dl-emission').onclick = () => { masterTextures.emissionCanvas.toBlob(b => downloadBlob(b, 'palette_emission.png')); showToast('已下载 palette_emission.png'); };
+
+    const bindSlider = (id, valId, cb) => {
+      const s = document.getElementById(id), v = document.getElementById(valId);
+      s.oninput = () => { const n = parseFloat(s.value); v.textContent = n.toFixed(2); cb(n); };
+    };
+    bindSlider('sl-bloom-str', 'val-bloom-str', n => bloomPass.strength = n);
+    bindSlider('sl-bloom-thr', 'val-bloom-thr', n => bloomPass.threshold = n);
+    bindSlider('sl-bloom-rad', 'val-bloom-rad', n => bloomPass.radius = n);
+    bindSlider('sl-exposure',  'val-exposure',  n => renderer.toneMappingExposure = n);
+    bindSlider('sl-ambient',   'val-ambient',   n => hemiLight.intensity = n);
+    bindSlider('sl-sky01',     'val-sky01',     n => sky01Uniforms.uBrightness.value = n);
+    bindSlider('sl-sky02',     'val-sky02',     n => sky02Uniforms.uIntensity.value = n);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      updateSky01Scale();
+      sky02Uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select Hero or first asset
+    await loadManifestIndex();
+    initSky03Asteroids();
+    if (manifestData.assets.length > 0) {
+      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-01') || manifestData.assets[0];
+      loadIndexedAsset(heroEntry);
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      if (autoSpin) assetRoot.rotation.y += dt * 0.35;
+      if (activeRig) {
+        if (showcaseMode) {
+          showcaseTimer += dt;
+          if (showcaseTimer >= 3.2) {
+            showcaseTimer = 0;
+            showcaseIdx = (showcaseIdx + 1) % SHOWCASE_STAGES.length;
+            const st = SHOWCASE_STAGES[showcaseIdx];
+            setAnimMode(st.mode);
+            frameCamera(st.cam);
+            showToast(`五视角轮播：${st.label}`);
+          }
+        }
+        updateHeroAnimation(activeRig, dt);
+      }
+      sky02Uniforms.uTime.value = elapsed;
+      starLayerFar.rotation.y = elapsed * 0.004;
+      starLayerNear.rotation.y = elapsed * 0.009;
+      for (const a of floatingAsteroids) {
+        a.mesh.position.y = a.baseY + Math.sin(elapsed * a.freq + a.phase) * a.amp;
+        a.mesh.rotation.x += dt * a.rot[0];
+        a.mesh.rotation.y += dt * a.rot[1];
+        a.mesh.rotation.z += dt * a.rot[2];
+      }
+      // Subtle Survivor-style camera parallax on SKY-01 backdrop (max ±0.055 UV inside 1.16x overscan)
+      const az = controls.getAzimuthalAngle();
+      const pol = controls.getPolarAngle() - Math.PI * 0.35;
+      sky01Uniforms.uParallax.value.set(
+        THREE.MathUtils.clamp(Math.sin(az) * 0.045 - controls.target.x * 0.008, -0.058, 0.058),
+        THREE.MathUtils.clamp(pol * 0.035 + controls.target.z * 0.008, -0.058, 0.058)
+      );
+      controls.update();
+      composer.render();
+    }
+    animate();
+  </script>
+</body>
+</html>

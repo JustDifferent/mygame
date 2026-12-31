@@ -1,0 +1,107 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-31 14:40:34",
+  "count": 7,
+  "categories": [
+    {
+      "key": "env",
+      "label": "环境与平台",
+      "defaultBudget": 300
+    },
+    {
+      "key": "arch",
+      "label": "建筑与地标",
+      "defaultBudget": 1500
+    },
+    {
+      "key": "props",
+      "label": "交互道具",
+      "defaultBudget": 1500
+    },
+    {
+      "key": "chars",
+      "label": "角色与怪物",
+      "defaultBudget": 2500
+    },
+    {
+      "key": "vfx",
+      "label": "特效网格",
+      "defaultBudget": 1500
+    }
+  ],
+  "assets": [
+    {
+      "id": "SKY-03A",
+      "name": "大型悬浮体素陨石（主块）",
+      "category": "env",
+      "categoryLabel": "环境与平台",
+      "format": "voxel.json",
+      "path": "assets/env/sky_03a_asteroid_large.voxel.json",
+      "budget": 300,
+      "description": "对照 sky_03a_asteroid_3view.png 雕刻的 16×16×16 粗颗粒多层石板陨石（~1.0m），暗紫红+冷灰蓝哑光太空岩，零自发光。"
+    },
+    {
+      "id": "SKY-03B",
+      "name": "中型悬浮体素碎岩块",
+      "category": "env",
+      "categoryLabel": "环境与平台",
+      "format": "voxel.json",
+      "path": "assets/env/sky_03b_asteroid_medium.voxel.json",
+      "budget": 300,
+      "description": "11×9×10 不规则切角太空浮岩（~0.65m），搭配主陨石围绕平台外围漂浮。"
+    },
+    {
+      "id": "SKY-03C",
+      "name": "小型悬浮体素浮石碎片",
+      "category": "env",
+      "categoryLabel": "环境与平台",
+      "format": "voxel.json",
+      "path": "assets/env/sky_03c_asteroid_small.voxel.json",
+      "budget": 300,
+      "description": "6×6×6 紧凑体素碎石块（~0.35m），成群伴随大中型陨石与浮岛底侧虚空漂浮。"
+    },
+    {
+      "id": "SYS-00",
+      "name": "校准符文石砖示范块",
+      "category": "env",
+      "categoryLabel": "环境与平台",
+      "format": "voxel.json",
+      "path": "assets/env/sample_calibration_tile.voxel.json",
+      "budget": 1500,
+      "description": "16×16×4 标准地砖 + 暖光灯芯 + 青蓝水晶 + 绿/品红角标（四色 Bloom 校准用）"
+    },
+    {
+      "id": "WPN-01",
+      "name": "青绿霓虹符文剑",
+      "category": "props",
+      "categoryLabel": "交互道具",
+      "format": "vox",
+      "path": "output/vox/Weapon_Sword.vox",
+      "budget": 1500,
+      "voxelSize": 0.05,
+      "description": "独立武器 .vox（9×3×25 体素，1.25m），金质护手 + 240-242 号段青绿自发光剑刃。"
+    },
+    {
+      "id": "WPN-02",
+      "name": "冰蓝星芒符文盾",
+      "category": "props",
+      "categoryLabel": "交互道具",
+      "format": "vox",
+      "path": "output/vox/Weapon_Shield.vox",
+      "budget": 1500,
+      "voxelSize": 0.05,
+      "description": "独立武器 .vox（13×4×18 体素，0.90m），蓝钢金边鸢盾 + 244-246 号段冰蓝八芒星自发光核心。"
+    },
+    {
+      "id": "CHAR-01",
+      "name": "霓虹符文骑士（A-Pose 7分组）",
+      "category": "chars",
+      "categoryLabel": "角色与怪物",
+      "format": "vox",
+      "path": "output/vox/Hero_Body.vox",
+      "budget": 2500,
+      "voxelSize": 0.05,
+      "description": "MagicaVoxel 0.99 多部件 .vox（Head/Torso/Arm_L/Arm_R/Leg_L/Leg_R/Cape），总高 36 体素 (1.80m)，含 _metal 蓝钢金甲与 _emit 240-255 霓虹自发光。"
+    }
+  ]
+}
