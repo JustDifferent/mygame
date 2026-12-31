@@ -1573,23 +1573,91 @@
       auraMesh.renderOrder = 8;
       swordGroup.add(auraMesh);
 
+      // Explicit blade anchor sockets directly on the energy sword so slash trail VFX
+      // is physically locked to the real 3D blade base and razor tip during every frame!
+      const bladeBase = new THREE.Object3D();
+      bladeBase.name = 'bladeBase';
+      bladeBase.position.set(0, hiltTopY + 0.04, 0);
+      swordGroup.add(bladeBase);
+
+      const bladeTip = new THREE.Object3D();
+      bladeTip.name = 'bladeTip';
+      bladeTip.position.set(0, hiltTopY + 1.12, 0);
+      swordGroup.add(bladeTip);
+
+      swordGroup.userData = { bladeBase, bladeTip, auraMat, coreMat };
       return swordGroup;
     }
 
-    function createSlashArcVfx() {
-      const geo = new THREE.RingGeometry(0.68, 1.52, 36, 1, -Math.PI * 0.42, Math.PI * 0.92);
-      geo.rotateX(-Math.PI / 2);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0.25, 2.4, 1.15),
+    function createSwordTrailVfx(segments = 32) {
+      const vertCount = (segments + 1) * 2;
+      const positions = new Float32Array(vertCount * 3);
+      const uvs = new Float32Array(vertCount * 2);
+      const indices = [];
+
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments; // 0 = oldest tail, 1 = leading sword blade edge
+        uvs[i * 4 + 0] = u; uvs[i * 4 + 1] = 0.0; // blade base
+        uvs[i * 4 + 2] = u; uvs[i * 4 + 3] = 1.0; // blade tip
+        if (i < segments) {
+          const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uOpacity: { value: 0.0 },
+          uCoreColor: { value: new THREE.Color(1.65, 3.25, 2.05) },
+          uEdgeColor: { value: new THREE.Color(0.10, 2.15, 0.92) },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uOpacity;
+          uniform vec3 uCoreColor;
+          uniform vec3 uEdgeColor;
+          varying vec2 vUv;
+          void main() {
+            // Tail-to-blade gradient (vUv.x: 0 = tail, 1 = sword blade)
+            float tailFade = pow(clamp(vUv.x, 0.0, 1.0), 1.55);
+            // Soft leading weld right on the blade edge
+            float leadBoost = smoothstep(0.84, 1.0, vUv.x) * 0.45;
+            // Base-to-tip crescent profile (vUv.y: 0 = hilt, 1 = tip)
+            float innerFade = smoothstep(0.0, 0.34, vUv.y);
+            float outerTip = smoothstep(1.0, 0.92, vUv.y);
+            float rimBand = smoothstep(0.58, 0.90, vUv.y);
+            // High-energy plasma streaks along the sweep
+            float streaks = 0.84 + 0.16 * sin(vUv.y * 30.0 - vUv.x * 7.0);
+
+            float alpha = tailFade * innerFade * outerTip * (0.48 + 0.52 * rimBand) * streaks * uOpacity;
+            vec3 col = mix(uEdgeColor, uCoreColor, clamp(rimBand * tailFade * 0.82 + leadBoost, 0.0, 1.0));
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
         transparent: true,
-        opacity: 0.0,
-        side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
+        side: THREE.DoubleSide,
         toneMapped: false,
       });
+
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, 0.96, 0.15);
+      mesh.name = 'swordSlashTrail';
+      mesh.visible = false;
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 9;
+      mesh.userData = { segments, tmpBase: new THREE.Vector3(), tmpTip: new THREE.Vector3() };
       return mesh;
     }
 
@@ -1680,9 +1748,10 @@
 
       // Mount Slender Neon Energy Sword on rightArm hand & Translucent Cyan Rune Shield on leftArm outer bracer!
       const weaponSockets = [];
+      let sword = null;
       let energyShield = null;
       if (armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
-        const sword = await createSlenderEnergySword(voxelSize);
+        sword = await createSlenderEnergySword(voxelSize);
         const handR = new THREE.Group();
         handR.position.set(
           partData.Arm_R.center.x - (partData.Arm_R.box.max.x - 0.05),
@@ -1708,8 +1777,9 @@
         weaponSockets.push(bracerL);
       }
 
-      const slashArc = createSlashArcVfx();
-      rootRig.add(slashArc);
+      // Dynamic blade-anchored slash ribbon (vertices sampled directly from sword.bladeBase & sword.bladeTip!)
+      const slashTrail = createSwordTrailVfx(32);
+      rootRig.add(slashTrail);
 
       const rig = {
         rootRig,
@@ -1723,14 +1793,151 @@
         legL: legLPivot,
         legR: legRPivot,
         weaponSockets,
+        sword,
         energyShield,
-        slashArc,
+        slashTrail,
         t: 0,
       };
       for (const ws of weaponSockets) ws.visible = equipWeapons && animMode !== 'apose';
 
       const dimVox = [maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1];
       return { group: rootRig, rig, stats: { tris: totalTris, voxels: totalVoxels, dimVox } };
+    }
+
+    function applyAttackPoseAtCycle(rig, cycle) {
+      let torsoYaw = -0.24;
+      let armRX = 0.22, armRY = -0.18, armRZ = -0.36;
+      let armLX = -0.78, armLY = 0.30, armLZ = 0.20;
+      let swordRX = Math.PI * 0.44, swordRY = 0, swordRZ = -0.14;
+      let capeCurl = 0.18;
+
+      if (cycle < 0.26) {
+        // Anticipation wind-up: coil torso right and lift sword back-outward
+        const p = cycle / 0.26, ease = p * p * (3 - 2 * p);
+        torsoYaw = -0.24 - 0.61 * ease;       // -> -0.85
+        armRX = 0.22 - 0.77 * ease;           // -> -0.55
+        armRY = -0.18 - 0.57 * ease;          // -> -0.75
+        armRZ = -0.36 - 0.59 * ease;          // -> -0.95
+        armLX = -0.78 - 0.04 * ease;
+        armLY = 0.30 + 0.06 * ease;
+        armLZ = 0.20 + 0.04 * ease;
+        swordRX = Math.PI * (0.44 + 0.10 * ease);
+        swordRZ = -0.14 + 0.04 * ease;
+        capeCurl = 0.18 + 0.18 * ease;
+      } else if (cycle < 0.54) {
+        // Fast sweeping diagonal-horizontal forward cleave across the knight's front
+        const p = (cycle - 0.26) / 0.28, ease = 1 - Math.pow(1 - p, 3);
+        torsoYaw = -0.85 + 1.70 * ease;       // -> +0.85
+        armRX = -0.55 + 0.50 * ease;          // -> -0.05 (high-right to low-left diagonal arc)
+        armRY = -0.75 + 1.70 * ease;          // -> +0.95
+        armRZ = -0.95 + 0.83 * ease;          // -> -0.12
+        armLX = -0.82 + 0.30 * ease;          // open shield arm slightly to avoid clipping
+        armLY = 0.36 - 0.52 * ease;
+        armLZ = 0.24 + 0.24 * ease;
+        swordRX = Math.PI * 0.54;
+        swordRZ = -0.10;
+        capeCurl = 0.36 + 0.28 * Math.sin(p * Math.PI);
+      } else if (cycle < 0.64) {
+        // Punchy follow-through hold while energy trail dissipates cleanly at the blade
+        const p = (cycle - 0.54) / 0.10, ease = p * p * (3 - 2 * p);
+        torsoYaw = 0.85 + 0.04 * ease;
+        armRX = -0.05 + 0.05 * ease;
+        armRY = 0.95 + 0.05 * ease;
+        armRZ = -0.12;
+        armLX = -0.52;
+        armLY = -0.16;
+        armLZ = 0.48;
+        swordRX = Math.PI * 0.54;
+        swordRZ = -0.10;
+        capeCurl = 0.36 - 0.06 * ease;
+      } else {
+        // Smooth recovery back to dynamic combat idle
+        const p = (cycle - 0.64) / 0.36, ease = p * p * (3 - 2 * p);
+        torsoYaw = 0.89 * (1 - ease) - 0.24 * ease;
+        armRX = 0.0 * (1 - ease) + 0.22 * ease;
+        armRY = 1.00 * (1 - ease) - 0.18 * ease;
+        armRZ = -0.12 * (1 - ease) - 0.36 * ease;
+        armLX = -0.52 * (1 - ease) - 0.78 * ease;
+        armLY = -0.16 * (1 - ease) + 0.30 * ease;
+        armLZ = 0.48 * (1 - ease) + 0.20 * ease;
+        swordRX = Math.PI * (0.54 * (1 - ease) + 0.44 * ease);
+        swordRZ = -0.10 * (1 - ease) - 0.14 * ease;
+        capeCurl = 0.30 * (1 - ease) + 0.18 * ease;
+      }
+
+      rig.rootRig.position.set(0, Math.sin(cycle * Math.PI) * 0.04, 0);
+      rig.upperBody.position.set(0, rig.pelvisY, 0);
+      rig.upperBody.rotation.set(0.24, torsoYaw, 0.02);
+      if (rig.head) rig.head.rotation.set(-0.14, -torsoYaw * 0.52, 0);
+      if (rig.armR) rig.armR.rotation.set(armRX, armRY, armRZ);
+      if (rig.armL) rig.armL.rotation.set(armLX, armLY, armLZ);
+      if (rig.sword) rig.sword.rotation.set(swordRX, swordRY, swordRZ);
+      if (rig.legL) rig.legL.rotation.set(-0.28, 0.12, 0.06);
+      if (rig.legR) rig.legR.rotation.set(0.32, -0.12, -0.06);
+      if (rig.cape1) rig.cape1.rotation.set(capeCurl, -torsoYaw * 0.25, -torsoYaw * 0.10);
+      if (rig.cape2) rig.cape2.rotation.set(capeCurl * 0.7, -torsoYaw * 0.18, -torsoYaw * 0.08);
+      if (rig.cape3) rig.cape3.rotation.set(capeCurl * 0.5, -torsoYaw * 0.12, -torsoYaw * 0.06);
+    }
+
+    function updateSwordSlashTrail(rig, cycle) {
+      const trail = rig.slashTrail;
+      if (!trail) return;
+      const SWING_START = 0.26;
+      const SWING_END = 0.56;
+      const TRAIL_END = 0.68;
+      const TRAIL_SPAN = 0.22;
+
+      if (!equipWeapons || !rig.sword || !rig.sword.userData.bladeBase || cycle <= SWING_START || cycle >= TRAIL_END) {
+        trail.visible = false;
+        trail.material.uniforms.uOpacity.value = 0;
+        if (rig.sword && rig.sword.userData.auraMat) rig.sword.userData.auraMat.opacity = 0.44;
+        return;
+      }
+
+      const headC = Math.min(cycle, SWING_END);
+      const tailC = Math.max(SWING_START, cycle - TRAIL_SPAN);
+      if (headC - tailC < 0.002) {
+        trail.visible = false;
+        return;
+      }
+
+      // Smooth fade-in on swing onset, strong presence mid-cleave, crisp fade-out during follow-through
+      const fadeIn = Math.min(1.0, (cycle - SWING_START) / 0.045);
+      const fadeOut = cycle <= SWING_END ? 1.0 : Math.max(0.0, 1.0 - (cycle - SWING_END) / (TRAIL_END - SWING_END));
+      const alpha = fadeIn * fadeOut;
+
+      const { segments, tmpBase, tmpTip } = trail.userData;
+      const { bladeBase, bladeTip, auraMat } = rig.sword.userData;
+      const posAttr = trail.geometry.getAttribute('position');
+      const arr = posAttr.array;
+
+      for (let i = 0; i <= segments; i++) {
+        const frac = i / segments; // 0 = tail, 1 = current leading blade edge
+        const sampleC = tailC + (headC - tailC) * frac;
+        applyAttackPoseAtCycle(rig, sampleC);
+        rig.rootRig.updateMatrixWorld(true);
+
+        bladeBase.getWorldPosition(tmpBase);
+        bladeTip.getWorldPosition(tmpTip);
+        rig.rootRig.worldToLocal(tmpBase);
+        rig.rootRig.worldToLocal(tmpTip);
+
+        // Taper inner hilt edge gently toward outer tip near the tail for a sleek crescent sweep
+        tmpBase.lerp(tmpTip, (1.0 - frac) * 0.28);
+
+        const idx = i * 6;
+        arr[idx + 0] = tmpBase.x; arr[idx + 1] = tmpBase.y; arr[idx + 2] = tmpBase.z;
+        arr[idx + 3] = tmpTip.x;  arr[idx + 4] = tmpTip.y;  arr[idx + 5] = tmpTip.z;
+      }
+
+      // Restore exact pose for the current frame
+      applyAttackPoseAtCycle(rig, cycle);
+      rig.rootRig.updateMatrixWorld(true);
+
+      posAttr.needsUpdate = true;
+      trail.material.uniforms.uOpacity.value = alpha * 0.96;
+      trail.visible = alpha > 0.01;
+      if (auraMat) auraMat.opacity = 0.44 + alpha * 0.34;
     }
 
     function updateHeroAnimation(rig, dt) {
@@ -1742,7 +1949,14 @@
       if (rig.energyShield && rig.energyShield.userData.innerRing) {
         rig.energyShield.userData.innerRing.rotation.z = t * 0.65;
       }
-      rig.slashArc.material.opacity = 0;
+      if (rig.slashTrail) {
+        rig.slashTrail.visible = false;
+        rig.slashTrail.material.uniforms.uOpacity.value = 0;
+      }
+      if (rig.sword) {
+        rig.sword.rotation.set(Math.PI * 0.44, 0, -0.14);
+        if (rig.sword.userData.auraMat) rig.sword.userData.auraMat.opacity = 0.44;
+      }
 
       if (animMode === 'apose') {
         rig.rootRig.position.set(0, 0, 0);
@@ -1803,50 +2017,8 @@
 
       if (animMode === 'attack') {
         const cycle = (t % 1.15) / 1.15;
-        let torsoYaw = -0.24, armRX = 0.22, armRY = -0.18, armRZ = -0.36, armLX = -0.78, capeCurl = 0.18;
-        let slashAlpha = 0, slashRotY = 0;
-
-        if (cycle < 0.28) {
-          const p = cycle / 0.28, ease = p * p * (3 - 2 * p);
-          torsoYaw = -0.24 - 0.42 * ease;
-          armRX = 0.22 - 1.45 * ease;
-          armRZ = -0.36 - 0.35 * ease;
-          armLX = -0.78 - 0.15 * ease;
-          capeCurl = 0.18 + 0.22 * ease;
-        } else if (cycle < 0.52) {
-          const p = (cycle - 0.28) / 0.24, ease = 1 - Math.pow(1 - p, 3);
-          torsoYaw = -0.66 + 1.32 * ease;
-          armRX = -1.23 + 1.75 * ease;
-          armRY = -0.18 + 0.95 * ease;
-          armRZ = -0.71 + 0.58 * ease;
-          armLX = -0.93 + 0.35 * ease;
-          capeCurl = 0.40 + 0.26 * Math.sin(p * Math.PI);
-          slashAlpha = Math.sin(p * Math.PI) * 0.88;
-          slashRotY = -0.72 + 1.68 * ease;
-        } else {
-          const p = (cycle - 0.52) / 0.48, ease = p * p * (3 - 2 * p);
-          torsoYaw = 0.66 * (1 - ease) - 0.24 * ease;
-          armRX = 0.52 * (1 - ease) + 0.22 * ease;
-          armRY = 0.77 * (1 - ease) - 0.18 * ease;
-          armRZ = -0.13 * (1 - ease) - 0.36 * ease;
-          armLX = -0.58 * (1 - ease) - 0.78 * ease;
-          capeCurl = 0.34 * (1 - ease) + 0.18 * ease;
-        }
-
-        rig.rootRig.position.set(0, Math.sin(cycle * Math.PI) * 0.04, 0);
-        rig.upperBody.position.set(0, rig.pelvisY, 0);
-        rig.upperBody.rotation.set(0.24, torsoYaw, 0.02);
-        if (rig.head) rig.head.rotation.set(-0.14, -torsoYaw * 0.55, 0);
-        if (rig.armR) rig.armR.rotation.set(armRX, armRY, armRZ);
-        if (rig.armL) rig.armL.rotation.set(armLX, 0.30, 0.20);
-        if (rig.legL) rig.legL.rotation.set(-0.28, 0.12, 0.06);
-        if (rig.legR) rig.legR.rotation.set(0.32, -0.12, -0.06);
-        if (rig.cape1) rig.cape1.rotation.set(capeCurl, -torsoYaw * 0.25, -torsoYaw * 0.10);
-        if (rig.cape2) rig.cape2.rotation.set(capeCurl * 0.7, -torsoYaw * 0.18, -torsoYaw * 0.08);
-        if (rig.cape3) rig.cape3.rotation.set(capeCurl * 0.5, -torsoYaw * 0.12, -torsoYaw * 0.06);
-
-        rig.slashArc.material.opacity = slashAlpha;
-        rig.slashArc.rotation.set(0.14, slashRotY, -0.12);
+        applyAttackPoseAtCycle(rig, cycle);
+        updateSwordSlashTrail(rig, cycle);
       }
     }
 
