@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updatedAt": "2026-12-31 15:41:08",
-  "count": 6,
+  "updatedAt": "2026-12-31 16:22:52",
+  "count": 7,
   "categories": [
     {
       "key": "env",
@@ -79,6 +79,7 @@
       "path": "output/vox/Weapon_Sword.vox",
       "budget": 1500,
       "voxelSize": 0.05,
+      "rigType": "hero",
       "description": "体素金护手剑柄 + 纤细修长青绿霓虹能量剑刃（1.30m）。"
     },
     {
@@ -90,7 +91,20 @@
       "path": "output/vox/Hero_Body.vox",
       "budget": 2500,
       "voxelSize": 0.05,
+      "rigType": "hero",
       "description": "Minecraft Dungeons 质感 36 体素主力骑士（80%深海军蓝哑光甲+15%暖金镶边+5%青绿自发光），9 独立分组（含 3 段分层弧形披风），配半透明青色符文光盾与纤细能量剑。"
+    },
+    {
+      "id": "ENM-01",
+      "name": "紫黑双角近战恶魔（33体素主力版）",
+      "category": "chars",
+      "categoryLabel": "角色与怪物",
+      "format": "vox",
+      "path": "output/vox/Enemy_ENM01_Demon.vox",
+      "budget": 2500,
+      "voxelSize": 0.05,
+      "rigType": "demon",
+      "description": "80%深紫黑哑光肌体 + 18%暗绯红非发光金属肩甲护腕护胫 + 2%霓虹品红自发光（双弯角、怒眼獠牙、背部三段脊刺、利爪尖），6 独立骨骼分组，配双爪品红血光挥爪特效。"
     }
   ]
 }

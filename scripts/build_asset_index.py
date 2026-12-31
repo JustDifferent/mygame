@@ -44,7 +44,18 @@ OUTPUT_VOX_META = {
         "categoryLabel": "角色与怪物",
         "budget": 2500,
         "voxelSize": 0.05,
+        "rigType": "hero",
         "description": "Minecraft Dungeons 质感 36 体素主力骑士（80%深海军蓝哑光甲+15%暖金镶边+5%青绿自发光），9 独立分组（含 3 段分层弧形披风），配半透明青色符文光盾与纤细能量剑。",
+    },
+    "enemy_enm01_demon": {
+        "id": "ENM-01",
+        "name": "紫黑双角近战恶魔（33体素主力版）",
+        "category": "chars",
+        "categoryLabel": "角色与怪物",
+        "budget": 2500,
+        "voxelSize": 0.05,
+        "rigType": "demon",
+        "description": "80%深紫黑哑光肌体 + 18%暗绯红非发光金属肩甲护腕护胫 + 2%霓虹品红自发光（双弯角、怒眼獠牙、背部三段脊刺、利爪尖），6 独立骨骼分组，配双爪品红血光挥爪特效。",
     },
     "weapon_sword": {
         "id": "WPN-01",
@@ -59,7 +70,7 @@ OUTPUT_VOX_META = {
 
 
 # Only expose converged primary assets in output/vox (retire 256-voxel noisy route & heavy solid shields)
-ALLOWED_OUTPUT_VOX = {"hero_body.vox", "weapon_sword.vox"}
+ALLOWED_OUTPUT_VOX = {"hero_body.vox", "enemy_enm01_demon.vox", "weapon_sword.vox"}
 
 
 def main():
@@ -131,6 +142,7 @@ def main():
                 "path": rel_path,
                 "budget": int(meta.get("budget", 2500 if default_cat == "chars" else 1500)),
                 "voxelSize": float(meta.get("voxelSize", 0.05)),
+                "rigType": meta.get("rigType", "demon" if "enm" in low or "demon" in low else "hero"),
                 "description": meta.get("description", f"自动生成 MagicaVoxel 0.99 资产 ({rel_path})"),
             })
 
