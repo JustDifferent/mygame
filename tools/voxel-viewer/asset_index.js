@@ -2,8 +2,8 @@
 window.ASSET_INDEX = {
   "manifest": {
     "version": "1.0.0",
-    "updatedAt": "2026-12-31 14:40:34",
-    "count": 7,
+    "updatedAt": "2026-12-31 15:04:19",
+    "count": 10,
     "categories": [
       {
         "key": "env",
@@ -74,7 +74,7 @@ window.ASSET_INDEX = {
       },
       {
         "id": "WPN-01",
-        "name": "青绿霓虹符文剑",
+        "name": "青绿霓虹符文剑（轻量版）",
         "category": "props",
         "categoryLabel": "交互道具",
         "format": "vox",
@@ -85,7 +85,7 @@ window.ASSET_INDEX = {
       },
       {
         "id": "WPN-02",
-        "name": "冰蓝星芒符文盾",
+        "name": "冰蓝星芒鸢盾（轻量版）",
         "category": "props",
         "categoryLabel": "交互道具",
         "format": "vox",
@@ -95,15 +95,48 @@ window.ASSET_INDEX = {
         "description": "独立武器 .vox（13×4×18 体素，0.90m），蓝钢金边鸢盾 + 244-246 号段冰蓝八芒星自发光核心。"
       },
       {
+        "id": "WPN-03",
+        "name": "青绿符文长剑（64体素精模）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "format": "vox",
+        "path": "output/vox/Weapon_Sword_HD.vox",
+        "budget": 1500,
+        "voxelSize": 0.028,
+        "description": "对照官方设定图的精模长剑（13×5×43 体素，1.20m），冷钢蓝剑首+皮柄+青蓝宝石金护手+青绿霓虹宽刃。"
+      },
+      {
+        "id": "WPN-04",
+        "name": "冰蓝星芒圆盾（木纹背板精模）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "format": "vox",
+        "path": "output/vox/Weapon_RuneShield_HD.vox",
+        "budget": 1500,
+        "voxelSize": 0.028,
+        "description": "对照官方设定图的圆形符文盾（25×5×25 体素，0.70m），正面冰蓝星芒+点阵光环，背面竖拼木板+棕色皮革握柄。"
+      },
+      {
         "id": "CHAR-01",
-        "name": "霓虹符文骑士（A-Pose 7分组）",
+        "name": "霓虹符文骑士（36体素轻量版）",
         "category": "chars",
         "categoryLabel": "角色与怪物",
         "format": "vox",
         "path": "output/vox/Hero_Body.vox",
         "budget": 2500,
         "voxelSize": 0.05,
-        "description": "MagicaVoxel 0.99 多部件 .vox（Head/Torso/Arm_L/Arm_R/Leg_L/Leg_R/Cape），总高 36 体素 (1.80m)，含 _metal 蓝钢金甲与 _emit 240-255 霓虹自发光。"
+        "description": "MagicaVoxel 0.99 多部件 .vox（7分组），总高 36 体素 (1.80m)，移动端极轻面数版本。"
+      },
+      {
+        "id": "CHAR-02",
+        "name": "符文骑士精模（64体素三视图版）",
+        "category": "chars",
+        "categoryLabel": "角色与怪物",
+        "format": "vox",
+        "path": "output/vox/Hero_Concept_HD.vox",
+        "budget": 8000,
+        "voxelSize": 0.028,
+        "description": "严格对照官方三视图精雕的 64 体素高精度 .vox（7分组：冷钢蓝甲、胸口金翼徽、皮革袖、短披风+后战裙、1.79m），支持完整骨骼动画与 HD 剑盾挂载。"
       }
     ]
   },

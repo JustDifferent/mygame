@@ -300,6 +300,7 @@
           <option value="1500" selected>宝箱/灯柱/拱门 (&lt;1500)</option>
           <option value="2500">角色/怪物 (&lt;2500)</option>
           <option value="4000">大型传送门 (&lt;4000)</option>
+          <option value="8000">高清体素精模 (&lt;8000)</option>
         </select>
       </h3>
       <div class="stat-grid">
@@ -378,16 +379,16 @@
     <div class="section">
       <h3>URP Bloom 与光影模拟</h3>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 强度 (Strength)</span><span id="val-bloom-str">0.55</span></div>
-        <input id="sl-bloom-str" type="range" min="0" max="2.5" step="0.05" value="0.55" />
+        <div class="slider-label"><span>Bloom 强度 (Strength)</span><span id="val-bloom-str">0.50</span></div>
+        <input id="sl-bloom-str" type="range" min="0" max="2.5" step="0.05" value="0.50" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 阈值 (Threshold)</span><span id="val-bloom-thr">0.85</span></div>
-        <input id="sl-bloom-thr" type="range" min="0" max="1.5" step="0.02" value="0.85" />
+        <div class="slider-label"><span>Bloom 阈值 (Threshold)</span><span id="val-bloom-thr">1.05</span></div>
+        <input id="sl-bloom-thr" type="range" min="0" max="1.8" step="0.02" value="1.05" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 扩散 (Radius)</span><span id="val-bloom-rad">0.45</span></div>
-        <input id="sl-bloom-rad" type="range" min="0" max="1.2" step="0.05" value="0.45" />
+        <div class="slider-label"><span>Bloom 扩散 (Radius)</span><span id="val-bloom-rad">0.42</span></div>
+        <input id="sl-bloom-rad" type="range" min="0" max="1.2" step="0.05" value="0.42" />
       </div>
       <div class="slider-row">
         <div class="slider-label"><span>曝光度 (ACES Exposure)</span><span id="val-exposure">1.05</span></div>
@@ -581,7 +582,7 @@
         roughnessMap: textures.roughnessMap,
         metalnessMap: textures.metalnessMap,
         roughness: 1.0, metalness: 1.0,
-        envMapIntensity: 0.9,
+        envMapIntensity: 0.68,
         wireframe,
       });
     }
@@ -611,7 +612,7 @@
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.55, 0.45, 0.85);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.50, 0.42, 1.05);
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
@@ -926,7 +927,7 @@
     let equipWeapons = true;
     let showcaseMode = false;
     let showcaseTimer = 0;
-    let cachedWeaponMeshes = null;
+    let cachedWeaponMeshes = {};
 
     // ==================== 3. Voxel Mesher (Greedy Meshing) ====================
     function buildVoxelMesh(voxelsList, meshName, customRgba = null, customMaterials = null, voxelSize = VOXEL_SIZE) {
@@ -1271,15 +1272,19 @@
       return { geo, tris: indices.length / 3, voxels: map.size };
     }
 
-    async function loadWeaponAttachments(voxelSize) {
-      if (cachedWeaponMeshes) {
-        return { sword: cachedWeaponMeshes.sword.clone(), shield: cachedWeaponMeshes.shield.clone() };
+    async function loadWeaponAttachments(voxelSize, isHD = false) {
+      const key = isHD ? 'hd' : 'std';
+      if (cachedWeaponMeshes[key]) {
+        return { sword: cachedWeaponMeshes[key].sword.clone(), shield: cachedWeaponMeshes[key].shield.clone() };
       }
       if (!IS_HTTP) return null;
+      const swordUrl = isHD ? '../../output/vox/Weapon_Sword_HD.vox' : '../../output/vox/Weapon_Sword.vox';
+      const shieldUrl = isHD ? '../../output/vox/Weapon_RuneShield_HD.vox' : '../../output/vox/Weapon_Shield.vox';
+      const gripY = isHD ? 6.5 : 3.5;
       try {
         const [sBuf, shBuf] = await Promise.all([
-          fetch(`../../output/vox/Weapon_Sword.vox?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
-          fetch(`../../output/vox/Weapon_Shield.vox?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+          fetch(`${swordUrl}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+          fetch(`${shieldUrl}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
         ]);
         if (!sBuf || !shBuf) return null;
         const sParsed = parseMagicaVoxel(sBuf);
@@ -1287,13 +1292,11 @@
         const sBuilt = buildVoxelMesh(sParsed.voxels, 'Equipped_Sword', sParsed.rgba, sParsed.materials, voxelSize);
         const shBuilt = buildVoxelMesh(shParsed.voxels, 'Equipped_Shield', shParsed.rgba, shParsed.materials, voxelSize);
 
-        // Anchor sword at leather grip center (~y = 3.5 voxels from pommel)
         const swordGroup = new THREE.Group();
         const sMesh = sBuilt.group.children[0];
-        sMesh.position.set(0, -3.5 * voxelSize, 0);
+        sMesh.position.set(0, -gripY * voxelSize, 0);
         swordGroup.add(sMesh);
 
-        // Anchor shield at back handle center
         const shieldGroup = new THREE.Group();
         const shMesh = shBuilt.group.children[0];
         shMesh.geometry.computeBoundingBox();
@@ -1302,7 +1305,7 @@
         shMesh.position.set(-shCenter.x, -shCenter.y, -shCenter.z);
         shieldGroup.add(shMesh);
 
-        cachedWeaponMeshes = { sword: swordGroup, shield: shieldGroup };
+        cachedWeaponMeshes[key] = { sword: swordGroup, shield: shieldGroup };
         return { sword: swordGroup.clone(), shield: shieldGroup.clone() };
       } catch (err) {
         console.warn('Weapon attachment load skipped:', err);
@@ -1326,7 +1329,7 @@
       return mesh;
     }
 
-    async function buildArticulatedHeroRig(parsed, voxelSize) {
+    async function buildArticulatedHeroRig(parsed, voxelSize, isHD = false) {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       for (const [x, y, z] of parsed.voxels) {
@@ -1400,7 +1403,7 @@
 
       // Mount Sword on Arm_R gauntlet & Shield on Arm_L forearm
       const weaponSockets = [];
-      const weapons = await loadWeaponAttachments(voxelSize);
+      const weapons = await loadWeaponAttachments(voxelSize, isHD);
       if (weapons && armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
         const handR = new THREE.Group();
         handR.position.set(
@@ -1757,7 +1760,8 @@
             const partNames = new Set(parsed.parts.map(p => p.name));
             const isHeroRig = partNames.has('Head') && partNames.has('Torso') && partNames.has('Leg_L') && partNames.has('Arm_L');
             if (isHeroRig) {
-              const built = await buildArticulatedHeroRig(parsed, vSize);
+              const isHD = entry.id === 'CHAR-02' || entry.path.toLowerCase().includes('_hd');
+              const built = await buildArticulatedHeroRig(parsed, vSize, isHD);
               assetRoot.add(built.group);
               activeRig = built.rig;
               updateStatsUI(entry, built.stats.tris, built.stats.voxels, built.stats.dimVox);
@@ -1967,11 +1971,13 @@
       composer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select Hero or first asset
+    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select HD Hero
     await loadManifestIndex();
     initSky03Asteroids();
     if (manifestData.assets.length > 0) {
-      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-01') || manifestData.assets[0];
+      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-02')
+        || manifestData.assets.find(a => a.id === 'CHAR-01')
+        || manifestData.assets[0];
       loadIndexedAsset(heroEntry);
     }
 

@@ -32,6 +32,10 @@
     { "index": 13, "name": "steel_blue_mid",        "hex": "#2E5EC0", "mat_type": "_metal",   "weight": 0.82, "rough": 0.26, "spec": 0.70, "metal": 0.82 },
     { "index": 14, "name": "steel_blue_highlight",  "hex": "#4B7FE0", "mat_type": "_metal",   "weight": 0.84, "rough": 0.22, "spec": 0.75, "metal": 0.84 },
     { "index": 15, "name": "steel_blue_spec",       "hex": "#75A6F5", "mat_type": "_metal",   "weight": 0.86, "rough": 0.18, "spec": 0.82, "metal": 0.86 },
+    { "index": 16, "name": "slate_steel_shadow",    "hex": "#23324A", "mat_type": "_metal",   "weight": 0.68, "rough": 0.42, "spec": 0.50, "metal": 0.68 },
+    { "index": 17, "name": "slate_steel_base",      "hex": "#344A6B", "mat_type": "_metal",   "weight": 0.72, "rough": 0.36, "spec": 0.58, "metal": 0.72 },
+    { "index": 18, "name": "slate_steel_mid",       "hex": "#4B678F", "mat_type": "_metal",   "weight": 0.76, "rough": 0.30, "spec": 0.66, "metal": 0.76 },
+    { "index": 19, "name": "slate_steel_highlight", "hex": "#6E8DB8", "mat_type": "_metal",   "weight": 0.80, "rough": 0.24, "spec": 0.74, "metal": 0.80 },
 
     { "index": 20, "name": "gold_bronze_deep",      "hex": "#664416", "mat_type": "_metal",   "weight": 0.82, "rough": 0.40, "spec": 0.65, "metal": 0.82 },
     { "index": 21, "name": "gold_shadow",           "hex": "#946522", "mat_type": "_metal",   "weight": 0.86, "rough": 0.34, "spec": 0.72, "metal": 0.86 },
@@ -47,13 +51,15 @@
     { "index": 35, "name": "silver_highlight",      "hex": "#E6F0FF", "mat_type": "_metal",   "weight": 0.88, "rough": 0.18, "spec": 0.88, "metal": 0.88 },
 
     { "index": 40, "name": "cape_midnight",         "hex": "#0B1633", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.90, "spec": 0.08 },
-    { "index": 41, "name": "cape_navy_deep",        "hex": "#11214A", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.86, "spec": 0.10 },
-    { "index": 42, "name": "cape_navy_base",        "hex": "#182E63", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.84, "spec": 0.12 },
-    { "index": 43, "name": "cape_navy_fold",        "hex": "#213E82", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.80, "spec": 0.14 },
+    { "index": 41, "name": "cape_navy_deep",        "hex": "#162A4A", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.86, "spec": 0.10 },
+    { "index": 42, "name": "cape_navy_base",        "hex": "#213B61", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.84, "spec": 0.12 },
+    { "index": 43, "name": "cape_navy_fold",        "hex": "#2D4F7D", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.80, "spec": 0.14 },
 
     { "index": 50, "name": "leather_shadow",        "hex": "#362218", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.88, "spec": 0.12 },
     { "index": 51, "name": "leather_base",          "hex": "#523525", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.82, "spec": 0.16 },
     { "index": 52, "name": "leather_light",         "hex": "#734B34", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.76, "spec": 0.20 },
+    { "index": 53, "name": "wood_plank_dark",       "hex": "#5C402B", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.84, "spec": 0.12 },
+    { "index": 54, "name": "wood_plank_light",      "hex": "#855E40", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.78, "spec": 0.15 },
     { "index": 55, "name": "visor_void_black",      "hex": "#0B0D14", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.96, "spec": 0.04 },
 
     { "index": 60, "name": "demon_abyss",           "hex": "#160D21", "mat_type": "_diffuse", "weight": 0.0,  "rough": 0.82, "spec": 0.15 },
