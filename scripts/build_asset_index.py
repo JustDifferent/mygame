@@ -55,6 +55,15 @@ OUTPUT_VOX_META = {
         "voxelSize": 0.028,
         "description": "严格对照官方三视图精雕的 64 体素高精度 .vox（7分组：冷钢蓝甲、胸口金翼徽、皮革袖、短披风+后战裙、1.79m），支持完整骨骼动画与 HD 剑盾挂载。",
     },
+    "hero_concept_256": {
+        "id": "CHAR-03",
+        "name": "星界符文骑士（256体素三视图重建版）",
+        "category": "chars",
+        "categoryLabel": "角色与怪物",
+        "budget": 80000,
+        "voxelSize": 0.007,
+        "description": "由 Nano Banana 正交三视图经多视角视觉外壳雕刻 + 法线像素投影重建的 256 体素超精模（7分组，1.79m），含 236 色 PBR 金属/发光材质，自动挂载双持光剑与悬浮星界圆盾！",
+    },
     "weapon_sword": {
         "id": "WPN-01",
         "name": "青绿霓虹符文剑（轻量版）",
@@ -90,6 +99,24 @@ OUTPUT_VOX_META = {
         "budget": 1500,
         "voxelSize": 0.028,
         "description": "对照官方设定图的圆形符文盾（25×5×25 体素，0.70m），正面冰蓝星芒+点阵光环，背面竖拼木板+棕色皮革握柄。",
+    },
+    "weapon_sword_256": {
+        "id": "WPN-05",
+        "name": "翠绿霓虹光剑（256体素超精模）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "budget": 12000,
+        "voxelSize": 0.007,
+        "description": "256 精度星界光剑（1.19m），雕花双翼金护手+翠绿宝石+菱形刃口霓虹剑刃。",
+    },
+    "weapon_astralshield_256": {
+        "id": "WPN-06",
+        "name": "悬浮星界法阵圆盾（256体素超精模）",
+        "category": "props",
+        "categoryLabel": "交互道具",
+        "budget": 12000,
+        "voxelSize": 0.007,
+        "description": "还原效果图的悬浮青蓝星界法阵盾（0.78m 直径），双层青蓝能量环+八芒金罗盘核心+发光翡翠晶球。",
     },
 }
 

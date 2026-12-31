@@ -300,7 +300,8 @@
           <option value="1500" selected>宝箱/灯柱/拱门 (&lt;1500)</option>
           <option value="2500">角色/怪物 (&lt;2500)</option>
           <option value="4000">大型传送门 (&lt;4000)</option>
-          <option value="8000">高清体素精模 (&lt;8000)</option>
+          <option value="8000">64体素精模 (&lt;8000)</option>
+          <option value="80000">256体素展示级 (&lt;80000)</option>
         </select>
       </h3>
       <div class="stat-grid">
@@ -929,26 +930,30 @@
     let showcaseTimer = 0;
     let cachedWeaponMeshes = {};
 
-    // ==================== 3. Voxel Mesher (Greedy Meshing) ====================
+    // ==================== 3. Voxel Mesher (Fast Zero-Alloc Greedy Meshing) ====================
     function buildVoxelMesh(voxelsList, meshName, customRgba = null, customMaterials = null, voxelSize = VOXEL_SIZE) {
       if (!voxelsList.length) return { group: new THREE.Group(), stats: { tris: 0, voxels: 0, dimVox: [0,0,0] } };
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-      const map = new Map();
-      for (const [x, y, z, c] of voxelsList) {
-        if (!c) continue;
-        const ix = Math.round(x), iy = Math.round(y), iz = Math.round(z);
-        minX = Math.min(minX, ix); maxX = Math.max(maxX, ix);
-        minY = Math.min(minY, iy); maxY = Math.max(maxY, iy);
-        minZ = Math.min(minZ, iz); maxZ = Math.max(maxZ, iz);
-        map.set(`${ix},${iy},${iz}`, c);
+      for (let i = 0; i < voxelsList.length; i++) {
+        const v = voxelsList[i];
+        if (!v[3]) continue;
+        const ix = v[0] | 0, iy = v[1] | 0, iz = v[2] | 0;
+        if (ix < minX) minX = ix; if (ix > maxX) maxX = ix;
+        if (iy < minY) minY = iy; if (iy > maxY) maxY = iy;
+        if (iz < minZ) minZ = iz; if (iz > maxZ) maxZ = iz;
       }
       const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
       const grid = new Uint8Array(sx * sy * sz);
       const idxOf = (x, y, z) => (x + sx * (z + sz * y));
-      for (const [k, c] of map.entries()) {
-        const [x, y, z] = k.split(',').map(Number);
-        grid[idxOf(x - minX, y - minY, z - minZ)] = c;
+      let count = 0;
+      for (let i = 0; i < voxelsList.length; i++) {
+        const v = voxelsList[i];
+        const c = v[3];
+        if (!c) continue;
+        const id = idxOf((v[0] | 0) - minX, (v[1] | 0) - minY, (v[2] | 0) - minZ);
+        if (grid[id] === 0) count++;
+        grid[id] = c;
       }
 
       const positions = [], normals = [], uvs = [], indices = [];
@@ -1015,7 +1020,7 @@
       const mesh = new THREE.Mesh(geo, createMasterMaterial(textures, isWireframe));
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = meshName;
       const group = new THREE.Group(); group.add(mesh);
-      return { group, stats: { tris: indices.length / 3, voxels: map.size, dimVox: [sx, sy, sz] } };
+      return { group, stats: { tris: indices.length / 3, voxels: count, dimVox: [sx, sy, sz] } };
     }
 
     function expandVoxelBlueprint(json) {
@@ -1191,25 +1196,29 @@
       return { voxels, parts, rgba, materials };
     }
 
-    // Build Greedy-Meshed geometry for a subset of voxels positioned in exact shared world coordinates
+    // Build Greedy-Meshed geometry for a subset of voxels positioned in exact shared world coordinates (zero-alloc fast path)
     function buildVoxelGeometryInGlobalSpace(voxelsList, globalOrigin, voxelSize) {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-      const map = new Map();
-      for (const [x, y, z, c] of voxelsList) {
-        if (!c) continue;
-        const ix = Math.round(x), iy = Math.round(y), iz = Math.round(z);
-        minX = Math.min(minX, ix); maxX = Math.max(maxX, ix);
-        minY = Math.min(minY, iy); maxY = Math.max(maxY, iy);
-        minZ = Math.min(minZ, iz); maxZ = Math.max(maxZ, iz);
-        map.set(`${ix},${iy},${iz}`, c);
+      for (let i = 0; i < voxelsList.length; i++) {
+        const v = voxelsList[i];
+        if (!v[3]) continue;
+        const ix = v[0] | 0, iy = v[1] | 0, iz = v[2] | 0;
+        if (ix < minX) minX = ix; if (ix > maxX) maxX = ix;
+        if (iy < minY) minY = iy; if (iy > maxY) maxY = iy;
+        if (iz < minZ) minZ = iz; if (iz > maxZ) maxZ = iz;
       }
       const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
       const grid = new Uint8Array(sx * sy * sz);
       const idxOf = (x, y, z) => (x + sx * (z + sz * y));
-      for (const [k, c] of map.entries()) {
-        const [x, y, z] = k.split(',').map(Number);
-        grid[idxOf(x - minX, y - minY, z - minZ)] = c;
+      let voxCount = 0;
+      for (let i = 0; i < voxelsList.length; i++) {
+        const v = voxelsList[i];
+        const c = v[3];
+        if (!c) continue;
+        const id = idxOf((v[0] | 0) - minX, (v[1] | 0) - minY, (v[2] | 0) - minZ);
+        if (grid[id] === 0) voxCount++;
+        grid[id] = c;
       }
 
       const positions = [], normals = [], uvs = [], indices = [];
@@ -1269,22 +1278,26 @@
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
       geo.setIndex(indices);
       geo.computeBoundingBox();
-      return { geo, tris: indices.length / 3, voxels: map.size };
+      return { geo, tris: indices.length / 3, voxels: voxCount };
     }
 
-    async function loadWeaponAttachments(voxelSize, isHD = false) {
-      const key = isHD ? 'hd' : 'std';
-      if (cachedWeaponMeshes[key]) {
-        return { sword: cachedWeaponMeshes[key].sword.clone(), shield: cachedWeaponMeshes[key].shield.clone() };
+    async function loadWeaponAttachments(voxelSize, tier = 'std') {
+      if (cachedWeaponMeshes[tier]) {
+        return {
+          sword: cachedWeaponMeshes[tier].sword.clone(),
+          shield: cachedWeaponMeshes[tier].shield.clone(),
+        };
       }
       if (!IS_HTTP) return null;
-      const swordUrl = isHD ? '../../output/vox/Weapon_Sword_HD.vox' : '../../output/vox/Weapon_Sword.vox';
-      const shieldUrl = isHD ? '../../output/vox/Weapon_RuneShield_HD.vox' : '../../output/vox/Weapon_Shield.vox';
-      const gripY = isHD ? 6.5 : 3.5;
+      const cfg = tier === '256'
+        ? { sword: '../../output/vox/Weapon_Sword_256.vox', shield: '../../output/vox/Weapon_AstralShield_256.vox', gripY: 24.0 }
+        : tier === 'hd'
+          ? { sword: '../../output/vox/Weapon_Sword_HD.vox', shield: '../../output/vox/Weapon_RuneShield_HD.vox', gripY: 6.5 }
+          : { sword: '../../output/vox/Weapon_Sword.vox', shield: '../../output/vox/Weapon_Shield.vox', gripY: 3.5 };
       try {
         const [sBuf, shBuf] = await Promise.all([
-          fetch(`${swordUrl}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
-          fetch(`${shieldUrl}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+          fetch(`${cfg.sword}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+          fetch(`${cfg.shield}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
         ]);
         if (!sBuf || !shBuf) return null;
         const sParsed = parseMagicaVoxel(sBuf);
@@ -1294,7 +1307,7 @@
 
         const swordGroup = new THREE.Group();
         const sMesh = sBuilt.group.children[0];
-        sMesh.position.set(0, -gripY * voxelSize, 0);
+        sMesh.position.set(0, -cfg.gripY * voxelSize, 0);
         swordGroup.add(sMesh);
 
         const shieldGroup = new THREE.Group();
@@ -1305,7 +1318,7 @@
         shMesh.position.set(-shCenter.x, -shCenter.y, -shCenter.z);
         shieldGroup.add(shMesh);
 
-        cachedWeaponMeshes[key] = { sword: swordGroup, shield: shieldGroup };
+        cachedWeaponMeshes[tier] = { sword: swordGroup, shield: shieldGroup };
         return { sword: swordGroup.clone(), shield: shieldGroup.clone() };
       } catch (err) {
         console.warn('Weapon attachment load skipped:', err);
@@ -1329,7 +1342,7 @@
       return mesh;
     }
 
-    async function buildArticulatedHeroRig(parsed, voxelSize, isHD = false) {
+    async function buildArticulatedHeroRig(parsed, voxelSize, tier = 'std') {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       for (const [x, y, z] of parsed.voxels) {
@@ -1401,31 +1414,58 @@
         ? mountPart('Leg_R', rootRig, new THREE.Vector3(partData.Leg_R.center.x, partData.Leg_R.box.max.y - 0.05, partData.Leg_R.center.z))
         : null;
 
-      // Mount Sword on Arm_R gauntlet & Shield on Arm_L forearm
+      // Mount weapons:
+      // - tier '256' (reference_concept.jpg hero): Dual glowing emerald swords + floating circular Astral Rune Shield!
+      // - tier 'std' / 'hd': Sword in Arm_R + Shield on Arm_L
       const weaponSockets = [];
-      const weapons = await loadWeaponAttachments(voxelSize, isHD);
+      let floatingAuraShield = null;
+      const weapons = await loadWeaponAttachments(voxelSize, tier);
       if (weapons && armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
         const handR = new THREE.Group();
         handR.position.set(
-          partData.Arm_R.box.min.x + 0.10 - (partData.Arm_R.box.max.x - 0.06),
-          partData.Arm_R.box.min.y + 0.08 - (partData.Arm_R.box.max.y - 0.10),
-          0.08
+          partData.Arm_R.box.min.x + 0.08 - (partData.Arm_R.box.max.x - 0.06),
+          partData.Arm_R.box.min.y + 0.07 - (partData.Arm_R.box.max.y - 0.10),
+          0.07
         );
         weapons.sword.rotation.set(Math.PI * 0.40, 0, -0.18);
         handR.add(weapons.sword);
         armRPivot.add(handR);
         weaponSockets.push(handR);
 
-        const handL = new THREE.Group();
-        handL.position.set(
-          partData.Arm_L.box.max.x - 0.02 - (partData.Arm_L.box.min.x + 0.06),
-          partData.Arm_L.box.min.y + 0.18 - (partData.Arm_L.box.max.y - 0.10),
-          0.12
-        );
-        weapons.shield.rotation.set(-0.08, Math.PI * 0.32, 0.12);
-        handL.add(weapons.shield);
-        armLPivot.add(handL);
-        weaponSockets.push(handL);
+        if (tier === '256') {
+          // Second emerald sword in left hand (dual wield!)
+          const handL = new THREE.Group();
+          handL.position.set(
+            partData.Arm_L.box.max.x - 0.08 - (partData.Arm_L.box.min.x + 0.06),
+            partData.Arm_L.box.min.y + 0.07 - (partData.Arm_L.box.max.y - 0.10),
+            0.07
+          );
+          const offSword = weapons.sword.clone();
+          offSword.rotation.set(Math.PI * 0.42, 0, 0.22);
+          handL.add(offSword);
+          armLPivot.add(handL);
+          weaponSockets.push(handL);
+
+          // Floating circular Astral Rune Shield hovering behind left flank (exact match to reference_concept.jpg!)
+          const auraHolder = new THREE.Group();
+          auraHolder.position.set(0.42, 0.45, -0.34);
+          weapons.shield.rotation.set(0, -Math.PI * 0.28, 0);
+          auraHolder.add(weapons.shield);
+          upperBody.add(auraHolder);
+          weaponSockets.push(auraHolder);
+          floatingAuraShield = weapons.shield;
+        } else {
+          const handL = new THREE.Group();
+          handL.position.set(
+            partData.Arm_L.box.max.x - 0.02 - (partData.Arm_L.box.min.x + 0.06),
+            partData.Arm_L.box.min.y + 0.18 - (partData.Arm_L.box.max.y - 0.10),
+            0.12
+          );
+          weapons.shield.rotation.set(-0.08, Math.PI * 0.32, 0.12);
+          handL.add(weapons.shield);
+          armLPivot.add(handL);
+          weaponSockets.push(handL);
+        }
       }
 
       const slashArc = createSlashArcVfx();
@@ -1443,6 +1483,7 @@
         legL: legLPivot,
         legR: legRPivot,
         weaponSockets,
+        floatingAuraShield,
         slashArc,
         t: 0,
       };
@@ -1459,6 +1500,10 @@
 
       // Reset weapon visibility (hide in A-Pose so rigging gaps are unobstructed)
       for (const ws of rig.weaponSockets) ws.visible = equipWeapons && animMode !== 'apose';
+      if (rig.floatingAuraShield) {
+        rig.floatingAuraShield.rotation.z = t * 0.75;
+        rig.floatingAuraShield.position.y = Math.sin(t * 2.2) * 0.04;
+      }
       rig.slashArc.material.opacity = 0;
 
       if (animMode === 'apose') {
@@ -1760,8 +1805,10 @@
             const partNames = new Set(parsed.parts.map(p => p.name));
             const isHeroRig = partNames.has('Head') && partNames.has('Torso') && partNames.has('Leg_L') && partNames.has('Arm_L');
             if (isHeroRig) {
-              const isHD = entry.id === 'CHAR-02' || entry.path.toLowerCase().includes('_hd');
-              const built = await buildArticulatedHeroRig(parsed, vSize, isHD);
+              const tier = (entry.id === 'CHAR-03' || entry.path.includes('256'))
+                ? '256'
+                : (entry.id === 'CHAR-02' || entry.path.toLowerCase().includes('_hd') ? 'hd' : 'std');
+              const built = await buildArticulatedHeroRig(parsed, vSize, tier);
               assetRoot.add(built.group);
               activeRig = built.rig;
               updateStatsUI(entry, built.stats.tris, built.stats.voxels, built.stats.dimVox);
@@ -1971,11 +2018,12 @@
       composer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select HD Hero
+    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select 256-voxel hero
     await loadManifestIndex();
     initSky03Asteroids();
     if (manifestData.assets.length > 0) {
-      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-02')
+      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-03')
+        || manifestData.assets.find(a => a.id === 'CHAR-02')
         || manifestData.assets.find(a => a.id === 'CHAR-01')
         || manifestData.assets[0];
       loadIndexedAsset(heroEntry);
