@@ -335,19 +335,23 @@
     <div class="section">
       <h3>摄像机与参考标尺</h3>
       <div class="btn-row">
-        <button id="btn-cam-iso">45°微缩</button>
+        <button id="btn-cam-tactical" class="primary">战棋视角 (15%)</button>
+        <button id="btn-cam-iso">45°近景</button>
+      </div>
+      <div class="btn-row">
         <button id="btn-cam-front">正视</button>
         <button id="btn-cam-side">侧视(披风)</button>
-      </div>
-      <div class="btn-row">
         <button id="btn-cam-back">背视</button>
-        <button id="btn-cam-top">俯视</button>
-        <button id="btn-toggle-spin">缓慢自转</button>
       </div>
       <div class="btn-row">
-        <button id="btn-toggle-grid" class="active">1m 棋盘格</button>
-        <button id="btn-toggle-hero">1.4m 主角标尺</button>
+        <button id="btn-cam-top">俯视</button>
+        <button id="btn-toggle-stone" class="active">石板底面</button>
+        <button id="btn-toggle-grid">1m 网格</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-toggle-hero">1.4m标尺</button>
         <button id="btn-toggle-wire">线框</button>
+        <button id="btn-toggle-spin">缓慢自转</button>
       </div>
     </div>
   </div>
@@ -356,20 +360,20 @@
   <div id="right-panel" class="panel">
     <div class="section" id="anim-section">
       <h3>
-        <span>角色动画展示</span>
-        <span id="anim-status" class="mode-badge" style="color:var(--green)">奔跑 Jog</span>
+        <span>角色姿态与动画</span>
+        <span id="anim-status" class="mode-badge" style="color:var(--green)">战斗待机 Idle</span>
       </h3>
       <div class="btn-row" style="margin-top:0">
-        <button id="btn-anim-idle">待机 Idle</button>
-        <button id="btn-anim-jog" class="active">奔跑 Jog</button>
+        <button id="btn-anim-idle" class="active">战斗待机 Idle</button>
+        <button id="btn-anim-jog">奔跑 Jog</button>
       </div>
       <div class="btn-row">
         <button id="btn-anim-attack">斩击 Attack</button>
         <button id="btn-anim-apose">静态 A-Pose</button>
       </div>
       <div class="btn-row">
-        <button id="btn-toggle-weapons" class="active">装备剑盾</button>
-        <button id="btn-anim-showcase">五视角轮播</button>
+        <button id="btn-toggle-weapons" class="active">能量剑盾</button>
+        <button id="btn-anim-showcase">多视角轮播</button>
       </div>
       <div class="slider-row" style="margin-top:8px">
         <div class="slider-label"><span>动作速度 (Speed)</span><span id="val-anim-speed">1.00x</span></div>
@@ -380,24 +384,24 @@
     <div class="section">
       <h3>URP Bloom 与光影模拟</h3>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 强度 (Strength)</span><span id="val-bloom-str">0.50</span></div>
-        <input id="sl-bloom-str" type="range" min="0" max="2.5" step="0.05" value="0.50" />
+        <div class="slider-label"><span>Bloom 强度 (Strength)</span><span id="val-bloom-str">0.45</span></div>
+        <input id="sl-bloom-str" type="range" min="0" max="1.6" step="0.05" value="0.45" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 阈值 (Threshold)</span><span id="val-bloom-thr">1.05</span></div>
-        <input id="sl-bloom-thr" type="range" min="0" max="1.8" step="0.02" value="1.05" />
+        <div class="slider-label"><span>Bloom 阈值 (Threshold)</span><span id="val-bloom-thr">1.65</span></div>
+        <input id="sl-bloom-thr" type="range" min="0.5" max="2.5" step="0.05" value="1.65" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>Bloom 扩散 (Radius)</span><span id="val-bloom-rad">0.42</span></div>
-        <input id="sl-bloom-rad" type="range" min="0" max="1.2" step="0.05" value="0.42" />
+        <div class="slider-label"><span>Bloom 扩散 (Radius)</span><span id="val-bloom-rad">0.30</span></div>
+        <input id="sl-bloom-rad" type="range" min="0" max="1.0" step="0.05" value="0.30" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>曝光度 (ACES Exposure)</span><span id="val-exposure">1.05</span></div>
-        <input id="sl-exposure" type="range" min="0.4" max="2.0" step="0.05" value="1.05" />
+        <div class="slider-label"><span>曝光度 (ACES Exposure)</span><span id="val-exposure">1.00</span></div>
+        <input id="sl-exposure" type="range" min="0.4" max="1.8" step="0.05" value="1.00" />
       </div>
       <div class="slider-row">
-        <div class="slider-label"><span>环境光强度 (Ambient)</span><span id="val-ambient">0.65</span></div>
-        <input id="sl-ambient" type="range" min="0.1" max="1.8" step="0.05" value="0.65" />
+        <div class="slider-label"><span>环境光强度 (Ambient)</span><span id="val-ambient">0.36</span></div>
+        <input id="sl-ambient" type="range" min="0.1" max="1.4" step="0.02" value="0.36" />
       </div>
       <div class="slider-row">
         <div class="slider-label"><span>SKY-01 星云亮度</span><span id="val-sky01">1.00</span></div>
@@ -518,17 +522,34 @@
 
       for (let i = 0; i < 256; i++) {
         const idx = i + 1, p = i * 4;
-        let r = 39, g = 47, b = 71, em = 0, met = 0.08, rough = 0.8;
+        let r = 24, g = 45, b = 94, em = 0, met = 0.06, rough = 0.84;
         if (customRgbaArray && customRgbaArray[i]) {
           [r, g, b] = customRgbaArray[i];
           const cm = customMaterials ? customMaterials.get(idx) : null;
           if (cm) {
-            rough = cm.rough ?? 0.8;
-            met = cm.type === '_metal' ? (cm.metal ?? cm.weight ?? 0.8) : 0.05;
-            em = cm.type === '_emit' ? Math.max(2.0, (cm.flux ?? 3.0) * (cm.emit ?? 1.0)) : 0.0;
+            if (cm.type === '_emit' || idx >= 240) {
+              // Class 3: Pure Emissive channel ONLY (eyes, sword blade, shield rune)
+              em = Math.max(2.2, (cm.flux ?? 3.4) * (cm.emit ?? 1.0));
+              met = 0.0;
+              rough = 0.18;
+            } else if (cm.type === '_metal') {
+              // Class 2: Crisp Antique Gold / Metal trim — ZERO emission, crisp metallic sheen without GGX bloom spike!
+              em = 0.0;
+              met = Math.min(0.85, Math.max(0.78, cm.metal ?? cm.weight ?? 0.85));
+              rough = Math.min(0.40, Math.max(0.34, cm.rough ?? 0.35));
+            } else {
+              // Class 1: Matte Deep Navy / Stone / Cloth — ZERO emission, high roughness!
+              em = 0.0;
+              met = Math.min(0.10, cm.metal ?? 0.06);
+              rough = Math.max(0.75, cm.rough ?? 0.84);
+            }
           } else {
             const m = PALETTE_MAP.get(idx);
-            if (m) { em = m.emissive; met = m.metallic; rough = m.roughness; }
+            if (m) {
+              em = idx >= 240 ? m.emissive : 0.0;
+              met = m.metallic;
+              rough = m.roughness;
+            }
           }
         } else {
           const m = PALETTE_MAP.get(idx);
@@ -542,7 +563,7 @@
         }
         imgA.data[p] = r; imgA.data[p+1] = g; imgA.data[p+2] = b; imgA.data[p+3] = 255;
         if (em > 0) {
-          const s = Math.min(1, em / 5.2);
+          const s = Math.min(1, em / 4.2);
           imgE.data[p] = Math.max(1, Math.round(r * s));
           imgE.data[p+1] = Math.max(1, Math.round(g * s));
           imgE.data[p+2] = Math.max(1, Math.round(b * s));
@@ -579,16 +600,17 @@
         map: textures.albedoMap,
         emissive: new THREE.Color(0xffffff),
         emissiveMap: textures.emissiveMap,
-        emissiveIntensity: 2.2,
+        emissiveIntensity: 3.1,
         roughnessMap: textures.roughnessMap,
         metalnessMap: textures.metalnessMap,
         roughness: 1.0, metalness: 1.0,
-        envMapIntensity: 0.68,
+        envMapIntensity: 0.34,
+        vertexColors: true,
         wireframe,
       });
     }
 
-    // ==================== 2. Three.js Scene + URP Bloom ====================
+    // ==================== 2. Three.js Scene + HDR Selective-Threshold Bloom & 3-Point Lighting ====================
     const viewport = document.getElementById('viewport');
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -597,38 +619,53 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.00;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     viewport.appendChild(renderer.domElement);
 
-    // Procedural PBR IBL environment so _metal (blue steel & gold armor) reflects cleanly like Unity URP
+    // Subtle procedural IBL environment so antique gold glints cleanly without exceeding HDR bloom threshold
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     pmremGenerator.dispose();
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.dampingFactor = 0.06;
-    controls.target.set(0, 0.6, 0);
+    controls.target.set(0, 0.85, 0);
 
-    const composer = new EffectComposer(renderer);
+    // True HDR HalfFloat render target so ONLY emissive > 1.15 triggers UnrealBloomPass!
+    const hdrTarget = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+      type: THREE.HalfFloatType,
+      samples: 4,
+    });
+    const composer = new EffectComposer(renderer, hdrTarget);
     composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.50, 0.42, 1.05);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.45, 0.30, 1.65);
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
-    const hemiLight = new THREE.HemisphereLight(0x6b8cff, 0x1a1236, 0.65);
+    // Stylized 3-Point Miniature Diorama Lighting (Minecraft Dungeons contrast):
+    // 1. Dark blue-violet low ambient fill (preserves deep navy shadows without washing out)
+    const hemiLight = new THREE.HemisphereLight(0x3a4d8f, 0x0b091c, 0.36);
     scene.add(hemiLight);
-    const keyLight = new THREE.DirectionalLight(0xcde2ff, 1.35);
-    keyLight.position.set(5, 9, 6);
-    keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024); keyLight.shadow.bias = -0.0005;
+    // 2. 45-degree upper-left warm-white key light (avoids direct mirror specular into 45° right camera!)
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 1.15);
+    keyLight.position.set(-4.6, 8.6, 5.4);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 30;
+    keyLight.shadow.camera.left = -4; keyLight.shadow.camera.right = 4;
+    keyLight.shadow.camera.top = 4; keyLight.shadow.camera.bottom = -4;
     scene.add(keyLight);
-    const rimCyan = new THREE.DirectionalLight(0x00d9ff, 0.55);
-    rimCyan.position.set(-6, 4, -5);
+    // 3. Rear-left cyan rim light + rear-right subtle warm-amber rim light (separates dark armor from void!)
+    const rimCyan = new THREE.DirectionalLight(0x00d8ff, 0.72);
+    rimCyan.position.set(-6.0, 4.5, -5.5);
     scene.add(rimCyan);
-    const rimGold = new THREE.PointLight(0xffaa33, 1.1, 8);
-    rimGold.position.set(2.2, 2.0, -2.0);
-    scene.add(rimGold);
+    const rimAmber = new THREE.DirectionalLight(0xff9b38, 0.34);
+    rimAmber.position.set(5.5, 3.0, -5.2);
+    scene.add(rimAmber);
 
     // ==================== 2.1 SKY-01 Deep Space Nebula Backdrop ====================
     const texLoader = new THREE.TextureLoader();
@@ -825,9 +862,89 @@
     gridHelper.material.transparent = true; gridHelper.material.opacity = 0.35;
     gridGroup.add(gridHelper);
     const unitHighlight = new THREE.GridHelper(1, 1, 0xffbd38, 0xffbd38);
-    unitHighlight.position.y = 0.002;
+    unitHighlight.position.y = 0.004;
     gridGroup.add(unitHighlight);
+    gridGroup.visible = false;
     scene.add(gridGroup);
+
+    // ==================== 2.3 Tactical Dark Blue-Grey Stone Arena Floor + Contact Shadow ====================
+    const stoneFloorGroup = new THREE.Group();
+    {
+      const fc = document.createElement('canvas');
+      fc.width = 512; fc.height = 512;
+      const fctx = fc.getContext('2d');
+      fctx.fillStyle = '#141929';
+      fctx.fillRect(0, 0, 512, 512);
+      const tiles = 8, step = 512 / tiles;
+      for (let ty = 0; ty < tiles; ty++) {
+        for (let tx = 0; tx < tiles; tx++) {
+          const hash = ((tx * 73856093) ^ (ty * 19349663)) & 255;
+          const v = (hash % 15) - 7;
+          const r = 34 + v, g = 42 + v, b = 64 + Math.round(v * 1.2);
+          fctx.fillStyle = `rgb(${r},${g},${b})`;
+          fctx.fillRect(tx * step + 3, ty * step + 3, step - 6, step - 6);
+          // Crisp top-left stone tile bevel highlight & bottom-right shadow
+          fctx.fillStyle = `rgba(110,136,188,0.14)`;
+          fctx.fillRect(tx * step + 3, ty * step + 3, step - 6, 3);
+          fctx.fillRect(tx * step + 3, ty * step + 3, 3, step - 6);
+          fctx.fillStyle = `rgba(10,13,24,0.35)`;
+          fctx.fillRect(tx * step + 3, (ty + 1) * step - 6, step - 6, 3);
+        }
+      }
+      // Subtle inlaid antique-gold arena rune trim frame
+      fctx.strokeStyle = 'rgba(184, 134, 48, 0.38)';
+      fctx.lineWidth = 4;
+      fctx.strokeRect(18, 18, 476, 476);
+
+      const floorTex = new THREE.CanvasTexture(fc);
+      floorTex.colorSpace = THREE.SRGBColorSpace;
+      floorTex.anisotropy = 8;
+
+      const slabGeo = new THREE.BoxGeometry(10.0, 0.42, 10.0);
+      const slabMat = new THREE.MeshStandardMaterial({
+        map: floorTex,
+        roughness: 0.88,
+        metalness: 0.06,
+        envMapIntensity: 0.25,
+      });
+      const slabMesh = new THREE.Mesh(slabGeo, slabMat);
+      slabMesh.position.set(0, -0.21, 0);
+      slabMesh.receiveShadow = true;
+      stoneFloorGroup.add(slabMesh);
+
+      // Stepped dark cliff under-structure rim for diorama depth
+      const underGeo = new THREE.BoxGeometry(9.2, 0.55, 9.2);
+      const underMat = new THREE.MeshStandardMaterial({ color: 0x161b2e, roughness: 0.92, metalness: 0.05 });
+      const underMesh = new THREE.Mesh(underGeo, underMat);
+      underMesh.position.set(0, -0.68, 0);
+      stoneFloorGroup.add(underMesh);
+    }
+    scene.add(stoneFloorGroup);
+
+    // Soft Ground Contact Shadow beneath hero's feet
+    const contactShadow = (() => {
+      const sc = document.createElement('canvas');
+      sc.width = 128; sc.height = 128;
+      const sctx = sc.getContext('2d');
+      const grad = sctx.createRadialGradient(64, 64, 6, 64, 64, 58);
+      grad.addColorStop(0.0, 'rgba(3, 5, 14, 0.78)');
+      grad.addColorStop(0.55, 'rgba(5, 8, 20, 0.42)');
+      grad.addColorStop(1.0, 'rgba(5, 8, 20, 0.0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 128, 128);
+      const stex = new THREE.CanvasTexture(sc);
+      const smat = new THREE.MeshBasicMaterial({
+        map: stex,
+        transparent: true,
+        depthWrite: false,
+      });
+      const smesh = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.55), smat);
+      smesh.rotation.x = -Math.PI / 2;
+      smesh.position.set(0, 0.005, 0);
+      smesh.renderOrder = 1;
+      return smesh;
+    })();
+    scene.add(contactShadow);
 
     const heroScaleRef = new THREE.Group();
     {
@@ -923,16 +1040,29 @@
     let autoSpin = false;
     let lastVoxelStats = { tris: 0, voxels: 0, dimVox: [0,0,0] };
     let activeRig = null;
-    let animMode = 'jog'; // 'idle' | 'jog' | 'attack' | 'apose'
+    let animMode = 'idle'; // Default dynamic combat idle pose!
     let animSpeed = 1.0;
     let equipWeapons = true;
     let showcaseMode = false;
     let showcaseTimer = 0;
     let cachedWeaponMeshes = {};
 
-    // ==================== 3. Voxel Mesher (Fast Zero-Alloc Greedy Meshing) ====================
-    function buildVoxelMesh(voxelsList, meshName, customRgba = null, customMaterials = null, voxelSize = VOXEL_SIZE) {
-      if (!voxelsList.length) return { group: new THREE.Group(), stats: { tris: 0, voxels: 0, dimVox: [0,0,0] } };
+    // ==================== 3. AO-Baked Voxel Mesher (Minecraft Dungeons Crisp Crease Depth) ====================
+    const AO_CURVE = [1.0, 0.80, 0.62, 0.44];
+    function computeCornerAO(getSolid, p, d, u, v, dirSign, su, sv) {
+      const n = [p[0], p[1], p[2]];
+      n[d] += dirSign;
+      const s1 = [n[0], n[1], n[2]]; s1[u] += su;
+      const s2 = [n[0], n[1], n[2]]; s2[v] += sv;
+      const cr = [n[0], n[1], n[2]]; cr[u] += su; cr[v] += sv;
+      const b1 = getSolid(s1[0], s1[1], s1[2]) ? 1 : 0;
+      const b2 = getSolid(s2[0], s2[1], s2[2]) ? 1 : 0;
+      const bc = getSolid(cr[0], cr[1], cr[2]) ? 1 : 0;
+      const occ = (b1 && b2) ? 3 : (b1 + b2 + bc);
+      return occ;
+    }
+
+    function buildVoxelGeometryWithAO(voxelsList, originOffset, voxelSize, centerXZ = false) {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       for (let i = 0; i < voxelsList.length; i++) {
@@ -946,24 +1076,28 @@
       const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
       const grid = new Uint8Array(sx * sy * sz);
       const idxOf = (x, y, z) => (x + sx * (z + sz * y));
-      let count = 0;
+      let voxCount = 0;
       for (let i = 0; i < voxelsList.length; i++) {
         const v = voxelsList[i];
         const c = v[3];
         if (!c) continue;
         const id = idxOf((v[0] | 0) - minX, (v[1] | 0) - minY, (v[2] | 0) - minZ);
-        if (grid[id] === 0) count++;
+        if (grid[id] === 0) voxCount++;
         grid[id] = c;
       }
 
-      const positions = [], normals = [], uvs = [], indices = [];
+      const positions = [], normals = [], uvs = [], colors = [], indices = [];
       const dims = [sx, sy, sz];
       const getAt = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) ? 0 : grid[idxOf(x, y, z)];
+      const ox = centerXZ ? -(sx / 2) : (minX - originOffset[0]);
+      const oy = centerXZ ? 0 : (minY - originOffset[1]);
+      const oz = centerXZ ? -(sz / 2) : (minZ - originOffset[2]);
 
       for (let d = 0; d < 3; d++) {
         const u = (d + 1) % 3, v = (d + 2) % 3;
         const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
-        const mask = new Int16Array(dims[u] * dims[v]);
+        // Pack (signedColor, ao00, ao10, ao11, ao01) so uniform AO faces still Greedy-Merge cleanly!
+        const mask = new Int32Array(dims[u] * dims[v]);
 
         for (x[d] = -1; x[d] < dims[d]; ) {
           let n = 0;
@@ -971,36 +1105,75 @@
             for (x[u] = 0; x[u] < dims[u]; x[u]++) {
               const a = x[d] >= 0 ? getAt(x[0], x[1], x[2]) : 0;
               const b = x[d] < dims[d] - 1 ? getAt(x[0] + q[0], x[1] + q[1], x[2] + q[2]) : 0;
-              mask[n++] = (a !== 0 && b !== 0) ? 0 : (a !== 0 ? a : (b !== 0 ? -b : 0));
+              if ((a !== 0 && b !== 0) || (a === 0 && b === 0)) {
+                mask[n++] = 0;
+              } else {
+                const backFace = (a === 0);
+                const cIdx = backFace ? b : a;
+                const dirSign = backFace ? -1 : 1;
+                const vp = [x[0] + (backFace ? q[0] : 0), x[1] + (backFace ? q[1] : 0), x[2] + (backFace ? q[2] : 0)];
+                let a00 = 0, a10 = 0, a11 = 0, a01 = 0;
+                if (cIdx < 240) {
+                  a00 = computeCornerAO(getAt, vp, d, u, v, dirSign, -1, -1);
+                  a10 = computeCornerAO(getAt, vp, d, u, v, dirSign,  1, -1);
+                  a11 = computeCornerAO(getAt, vp, d, u, v, dirSign,  1,  1);
+                  a01 = computeCornerAO(getAt, vp, d, u, v, dirSign, -1,  1);
+                }
+                const aoBits = (a00) | (a10 << 2) | (a11 << 4) | (a01 << 6);
+                const packed = (cIdx << 9) | (backFace ? 256 : 0) | aoBits;
+                // Only greedy-merge quads that have identical flat AO across all 4 corners (ao00==ao10==ao11==ao01)
+                const uniformAO = (a00 === a10 && a10 === a11 && a11 === a01);
+                mask[n++] = uniformAO ? packed : -packed;
+              }
             }
           }
-          x[d]++;
-          n = 0;
+          x[d]++; n = 0;
           for (let j = 0; j < dims[v]; j++) {
             for (let i = 0; i < dims[u]; ) {
-              const c = mask[n];
-              if (c !== 0) {
-                let w = 1; while (i + w < dims[u] && mask[n + w] === c) w++;
-                let h = 1, done = false;
-                while (j + h < dims[v]) {
-                  for (let k = 0; k < w; k++) { if (mask[n + k + h * dims[u]] !== c) { done = true; break; } }
-                  if (done) break; h++;
+              const raw = mask[n];
+              if (raw !== 0) {
+                const canMerge = raw > 0;
+                const packed = Math.abs(raw);
+                let w = 1, h = 1;
+                if (canMerge) {
+                  while (i + w < dims[u] && mask[n + w] === raw) w++;
+                  let done = false;
+                  while (j + h < dims[v]) {
+                    for (let k = 0; k < w; k++) { if (mask[n + k + h * dims[u]] !== raw) { done = true; break; } }
+                    if (done) break; h++;
+                  }
                 }
+                const cIdx = packed >> 9;
+                const backFace = (packed & 256) !== 0;
+                const ao00 = AO_CURVE[packed & 3];
+                const ao10 = AO_CURVE[(packed >> 2) & 3];
+                const ao11 = AO_CURVE[(packed >> 4) & 3];
+                const ao01 = AO_CURVE[(packed >> 6) & 3];
+
                 x[u] = i; x[v] = j;
                 const du = [0, 0, 0]; du[u] = w;
                 const dv = [0, 0, 0]; dv[v] = h;
-                const backFace = c < 0, colorIdx = Math.abs(c), uvX = (colorIdx - 0.5) / 256.0;
+                const uvX = (cIdx - 0.5) / 256.0;
                 const norm = [0, 0, 0]; norm[d] = backFace ? -1 : 1;
-                const cx = sx / 2, cz = sz / 2;
-                const p0 = [(x[0] - cx) * voxelSize, x[1] * voxelSize, (x[2] - cz) * voxelSize];
-                const p1 = [(x[0] + du[0] - cx) * voxelSize, (x[1] + du[1]) * voxelSize, (x[2] + du[2] - cz) * voxelSize];
-                const p2 = [(x[0] + du[0] + dv[0] - cx) * voxelSize, (x[1] + du[1] + dv[1]) * voxelSize, (x[2] + du[2] + dv[2] - cz) * voxelSize];
-                const p3 = [(x[0] + dv[0] - cx) * voxelSize, (x[1] + dv[1]) * voxelSize, (x[2] + dv[2] - cz) * voxelSize];
+                const p0 = [(x[0] + ox) * voxelSize, (x[1] + oy) * voxelSize, (x[2] + oz) * voxelSize];
+                const p1 = [(x[0] + du[0] + ox) * voxelSize, (x[1] + du[1] + oy) * voxelSize, (x[2] + du[2] + oz) * voxelSize];
+                const p2 = [(x[0] + du[0] + dv[0] + ox) * voxelSize, (x[1] + du[1] + dv[1] + oy) * voxelSize, (x[2] + du[2] + dv[2] + oz) * voxelSize];
+                const p3 = [(x[0] + dv[0] + ox) * voxelSize, (x[1] + dv[1] + oy) * voxelSize, (x[2] + dv[2] + oz) * voxelSize];
+
                 const baseVert = positions.length / 3;
                 positions.push(...p0, ...p1, ...p2, ...p3);
                 for (let k = 0; k < 4; k++) { normals.push(...norm); uvs.push(uvX, 0.5); }
-                if (!backFace) indices.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
-                else indices.push(baseVert, baseVert + 2, baseVert + 1, baseVert, baseVert + 3, baseVert + 2);
+                colors.push(ao00, ao00, ao00, ao10, ao10, ao10, ao11, ao11, ao11, ao01, ao01, ao01);
+
+                // Anisotropy-free AO diagonal flip
+                const flipDiag = (ao00 + ao11) < (ao10 + ao01);
+                if (!backFace) {
+                  if (!flipDiag) indices.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
+                  else indices.push(baseVert + 1, baseVert + 2, baseVert + 3, baseVert + 1, baseVert + 3, baseVert);
+                } else {
+                  if (!flipDiag) indices.push(baseVert, baseVert + 2, baseVert + 1, baseVert, baseVert + 3, baseVert + 2);
+                  else indices.push(baseVert + 1, baseVert + 3, baseVert + 2, baseVert + 1, baseVert, baseVert + 3);
+                }
                 for (let l = 0; l < h; l++) for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
                 i += w; n += w;
               } else { i++; n++; }
@@ -1013,14 +1186,20 @@
       geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       geo.setIndex(indices);
       geo.computeBoundingBox();
+      return { geo, tris: indices.length / 3, voxels: voxCount, dimVox: [sx, sy, sz] };
+    }
 
+    function buildVoxelMesh(voxelsList, meshName, customRgba = null, customMaterials = null, voxelSize = VOXEL_SIZE) {
+      if (!voxelsList.length) return { group: new THREE.Group(), stats: { tris: 0, voxels: 0, dimVox: [0,0,0] } };
+      const built = buildVoxelGeometryWithAO(voxelsList, [0, 0, 0], voxelSize, true);
       const textures = customRgba ? createPaletteTextures(customRgba, customMaterials) : masterTextures;
-      const mesh = new THREE.Mesh(geo, createMasterMaterial(textures, isWireframe));
+      const mesh = new THREE.Mesh(built.geo, createMasterMaterial(textures, isWireframe));
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = meshName;
       const group = new THREE.Group(); group.add(mesh);
-      return { group, stats: { tris: indices.length / 3, voxels: count, dimVox: [sx, sy, sz] } };
+      return { group, stats: { tris: built.tris, voxels: built.voxels, dimVox: built.dimVox } };
     }
 
     function expandVoxelBlueprint(json) {
@@ -1196,153 +1375,225 @@
       return { voxels, parts, rgba, materials };
     }
 
-    // Build Greedy-Meshed geometry for a subset of voxels positioned in exact shared world coordinates (zero-alloc fast path)
+    // Build AO-baked Greedy-Meshed geometry for a subset of voxels in exact shared world coordinates
     function buildVoxelGeometryInGlobalSpace(voxelsList, globalOrigin, voxelSize) {
-      let minX = Infinity, minY = Infinity, minZ = Infinity;
-      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
-      for (let i = 0; i < voxelsList.length; i++) {
-        const v = voxelsList[i];
-        if (!v[3]) continue;
-        const ix = v[0] | 0, iy = v[1] | 0, iz = v[2] | 0;
-        if (ix < minX) minX = ix; if (ix > maxX) maxX = ix;
-        if (iy < minY) minY = iy; if (iy > maxY) maxY = iy;
-        if (iz < minZ) minZ = iz; if (iz > maxZ) maxZ = iz;
-      }
-      const sx = maxX - minX + 1, sy = maxY - minY + 1, sz = maxZ - minZ + 1;
-      const grid = new Uint8Array(sx * sy * sz);
-      const idxOf = (x, y, z) => (x + sx * (z + sz * y));
-      let voxCount = 0;
-      for (let i = 0; i < voxelsList.length; i++) {
-        const v = voxelsList[i];
-        const c = v[3];
-        if (!c) continue;
-        const id = idxOf((v[0] | 0) - minX, (v[1] | 0) - minY, (v[2] | 0) - minZ);
-        if (grid[id] === 0) voxCount++;
-        grid[id] = c;
-      }
+      return buildVoxelGeometryWithAO(voxelsList, globalOrigin, voxelSize, false);
+    }
 
-      const positions = [], normals = [], uvs = [], indices = [];
-      const dims = [sx, sy, sz];
-      const getAt = (x, y, z) => (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz) ? 0 : grid[idxOf(x, y, z)];
-      const ox = minX - globalOrigin[0], oy = minY - globalOrigin[1], oz = minZ - globalOrigin[2];
+    // ==================== 3.1 Lightweight Translucent Cyan Rune Round Shield (VFX Component) ====================
+    function createEnergyRuneShield() {
+      const makeRuneCanvas = (innerOnly = false) => {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        const cx = 256, cy = 256;
+        ctx.clearRect(0, 0, 512, 512);
 
-      for (let d = 0; d < 3; d++) {
-        const u = (d + 1) % 3, v = (d + 2) % 3;
-        const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
-        const mask = new Int16Array(dims[u] * dims[v]);
-        for (x[d] = -1; x[d] < dims[d]; ) {
-          let n = 0;
-          for (x[v] = 0; x[v] < dims[v]; x[v]++) {
-            for (x[u] = 0; x[u] < dims[u]; x[u]++) {
-              const a = x[d] >= 0 ? getAt(x[0], x[1], x[2]) : 0;
-              const b = x[d] < dims[d] - 1 ? getAt(x[0] + q[0], x[1] + q[1], x[2] + q[2]) : 0;
-              mask[n++] = (a !== 0 && b !== 0) ? 0 : (a !== 0 ? a : (b !== 0 ? -b : 0));
+        if (!innerOnly) {
+          // Very faint hollow cyan sheen in center so knight's dark blue armor stays clearly visible behind shield!
+          const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, 232);
+          bgGrad.addColorStop(0.0, 'rgba(0, 220, 255, 0.04)');
+          bgGrad.addColorStop(0.72, 'rgba(0, 195, 255, 0.07)');
+          bgGrad.addColorStop(0.92, 'rgba(0, 235, 255, 0.24)');
+          bgGrad.addColorStop(1.0, 'rgba(0, 235, 255, 0.0)');
+          ctx.fillStyle = bgGrad;
+          ctx.beginPath(); ctx.arc(cx, cy, 236, 0, Math.PI * 2); ctx.fill();
+
+          // Outer crisp glowing cyan ring
+          ctx.strokeStyle = 'rgba(130, 248, 255, 0.98)';
+          ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.arc(cx, cy, 214, 0, Math.PI * 2); ctx.stroke();
+
+          // Secondary thin concentric ring
+          ctx.strokeStyle = 'rgba(0, 215, 255, 0.72)';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(cx, cy, 184, 0, Math.PI * 2); ctx.stroke();
+
+          // 12 radial arcane tick marks between outer & inner rings
+          ctx.strokeStyle = 'rgba(165, 252, 255, 0.90)';
+          ctx.lineWidth = 5;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const r0 = (i % 3 === 0) ? 168 : 186;
+            const r1 = (i % 3 === 0) ? 228 : 210;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+            ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+            ctx.stroke();
+          }
+
+          // 4 delicate cardinal rune diamonds on outer ring
+          ctx.fillStyle = 'rgba(220, 255, 255, 0.98)';
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            const px = cx + Math.cos(a) * 214, py = cy + Math.sin(a) * 214;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(a + Math.PI / 4);
+            ctx.fillRect(-10, -10, 20, 20);
+            ctx.restore();
+          }
+        } else {
+          // Inner rotating delicate 4-point rune star & hollow center ring
+          ctx.strokeStyle = 'rgba(80, 238, 255, 0.78)';
+          ctx.lineWidth = 4;
+          ctx.setLineDash([14, 10]);
+          ctx.beginPath(); ctx.arc(cx, cy, 128, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Slender hollow 4-point star frame
+          ctx.strokeStyle = 'rgba(190, 252, 255, 0.92)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const rad = (i % 2 === 0) ? 156 : 52;
+            const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.stroke();
+
+          // Small crisp central rune ring (hollow core!)
+          ctx.strokeStyle = 'rgba(235, 255, 255, 0.95)';
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      };
+
+      const shieldGroup = new THREE.Group();
+      shieldGroup.name = 'shield';
+      const outerMat = new THREE.MeshBasicMaterial({
+        map: makeRuneCanvas(false),
+        color: new THREE.Color(0.35, 1.75, 2.20), // HDR cyan -> triggers selective Bloom cleanly
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
+      const outerDisc = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), outerMat);
+      outerDisc.renderOrder = 10;
+      shieldGroup.add(outerDisc);
+
+      const innerMat = new THREE.MeshBasicMaterial({
+        map: makeRuneCanvas(true),
+        color: new THREE.Color(0.45, 1.95, 2.40),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
+      const innerDisc = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.82), innerMat);
+      innerDisc.position.z = 0.015;
+      innerDisc.renderOrder = 11;
+      shieldGroup.add(innerDisc);
+      shieldGroup.userData.innerRing = innerDisc;
+
+      return shieldGroup;
+    }
+
+    // ==================== 3.2 Slender Neon Green Energy Sword (Voxel Hilt + Sleek Energy Blade) ====================
+    async function createSlenderEnergySword(voxelSize) {
+      const swordGroup = new THREE.Group();
+      swordGroup.name = 'weapon';
+
+      // Load crisp voxel pommel, grip, and non-emissive golden winged crossguard from Weapon_Sword.vox
+      let hiltTopY = 7.0 * voxelSize;
+      if (IS_HTTP) {
+        try {
+          const sBuf = await fetch(`../../output/vox/Weapon_Sword.vox?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null);
+          if (sBuf) {
+            const sParsed = parseMagicaVoxel(sBuf);
+            const hiltPart = sParsed.parts.find(p => p.name.toLowerCase().includes('hilt')) || sParsed.parts[0];
+            if (hiltPart && hiltPart.voxels.length) {
+              const built = buildVoxelMesh(hiltPart.voxels, 'Sword_Hilt', sParsed.rgba, sParsed.materials, voxelSize);
+              const hiltMesh = built.group.children[0];
+              hiltMesh.position.set(0, -3.5 * voxelSize, 0);
+              swordGroup.add(hiltMesh);
+              hiltTopY = 3.5 * voxelSize;
             }
           }
-          x[d]++; n = 0;
-          for (let j = 0; j < dims[v]; j++) {
-            for (let i = 0; i < dims[u]; ) {
-              const c = mask[n];
-              if (c !== 0) {
-                let w = 1; while (i + w < dims[u] && mask[n + w] === c) w++;
-                let h = 1, done = false;
-                while (j + h < dims[v]) {
-                  for (let k = 0; k < w; k++) { if (mask[n + k + h * dims[u]] !== c) { done = true; break; } }
-                  if (done) break; h++;
-                }
-                x[u] = i; x[v] = j;
-                const du = [0, 0, 0]; du[u] = w;
-                const dv = [0, 0, 0]; dv[v] = h;
-                const backFace = c < 0, colorIdx = Math.abs(c), uvX = (colorIdx - 0.5) / 256.0;
-                const norm = [0, 0, 0]; norm[d] = backFace ? -1 : 1;
-                const p0 = [(x[0] + ox) * voxelSize, (x[1] + oy) * voxelSize, (x[2] + oz) * voxelSize];
-                const p1 = [(x[0] + du[0] + ox) * voxelSize, (x[1] + du[1] + oy) * voxelSize, (x[2] + du[2] + oz) * voxelSize];
-                const p2 = [(x[0] + du[0] + dv[0] + ox) * voxelSize, (x[1] + du[1] + dv[1] + oy) * voxelSize, (x[2] + du[2] + dv[2] + oz) * voxelSize];
-                const p3 = [(x[0] + dv[0] + ox) * voxelSize, (x[1] + dv[1] + oy) * voxelSize, (x[2] + dv[2] + oz) * voxelSize];
-                const baseVert = positions.length / 3;
-                positions.push(...p0, ...p1, ...p2, ...p3);
-                for (let k = 0; k < 4; k++) { normals.push(...norm); uvs.push(uvX, 0.5); }
-                if (!backFace) indices.push(baseVert, baseVert + 1, baseVert + 2, baseVert, baseVert + 2, baseVert + 3);
-                else indices.push(baseVert, baseVert + 2, baseVert + 1, baseVert, baseVert + 3, baseVert + 2);
-                for (let l = 0; l < h; l++) for (let k = 0; k < w; k++) mask[n + k + l * dims[u]] = 0;
-                i += w; n += w;
-              } else { i++; n++; }
-            }
-          }
+        } catch (err) {
+          console.warn('Voxel hilt load fallback:', err);
         }
       }
 
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices);
-      geo.computeBoundingBox();
-      return { geo, tris: indices.length / 3, voxels: voxCount };
-    }
-
-    async function loadWeaponAttachments(voxelSize, tier = 'std') {
-      if (cachedWeaponMeshes[tier]) {
-        return {
-          sword: cachedWeaponMeshes[tier].sword.clone(),
-          shield: cachedWeaponMeshes[tier].shield.clone(),
-        };
-      }
-      if (!IS_HTTP) return null;
-      const cfg = tier === '256'
-        ? { sword: '../../output/vox/Weapon_Sword_256.vox', shield: '../../output/vox/Weapon_AstralShield_256.vox', gripY: 24.0 }
-        : tier === 'hd'
-          ? { sword: '../../output/vox/Weapon_Sword_HD.vox', shield: '../../output/vox/Weapon_RuneShield_HD.vox', gripY: 6.5 }
-          : { sword: '../../output/vox/Weapon_Sword.vox', shield: '../../output/vox/Weapon_Shield.vox', gripY: 3.5 };
-      try {
-        const [sBuf, shBuf] = await Promise.all([
-          fetch(`${cfg.sword}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
-          fetch(`${cfg.shield}?t=${Date.now()}`).then(r => r.ok ? r.arrayBuffer() : null),
+      // Build slender, elongated, razor-tapered dual-layer energy blade (length = 1.08m)
+      function makeDiamondBladeGeo(length, halfWidth, halfThick) {
+        const taperStart = length * 0.78;
+        const pos = new Float32Array([
+          // Base ring (y = 0)
+          0, 0, halfThick,        halfWidth, 0, 0,         0, 0, -halfThick,       -halfWidth, 0, 0,
+          // Mid taper ring (y = taperStart)
+          0, taperStart, halfThick * 0.72,  halfWidth * 0.76, taperStart, 0,
+          0, taperStart, -halfThick * 0.72, -halfWidth * 0.76, taperStart, 0,
+          // Razor tip (y = length)
+          0, length, 0,
         ]);
-        if (!sBuf || !shBuf) return null;
-        const sParsed = parseMagicaVoxel(sBuf);
-        const shParsed = parseMagicaVoxel(shBuf);
-        const sBuilt = buildVoxelMesh(sParsed.voxels, 'Equipped_Sword', sParsed.rgba, sParsed.materials, voxelSize);
-        const shBuilt = buildVoxelMesh(shParsed.voxels, 'Equipped_Shield', shParsed.rgba, shParsed.materials, voxelSize);
-
-        const swordGroup = new THREE.Group();
-        const sMesh = sBuilt.group.children[0];
-        sMesh.position.set(0, -cfg.gripY * voxelSize, 0);
-        swordGroup.add(sMesh);
-
-        const shieldGroup = new THREE.Group();
-        const shMesh = shBuilt.group.children[0];
-        shMesh.geometry.computeBoundingBox();
-        const shCenter = new THREE.Vector3();
-        shMesh.geometry.boundingBox.getCenter(shCenter);
-        shMesh.position.set(-shCenter.x, -shCenter.y, -shCenter.z);
-        shieldGroup.add(shMesh);
-
-        cachedWeaponMeshes[tier] = { sword: swordGroup, shield: shieldGroup };
-        return { sword: swordGroup.clone(), shield: shieldGroup.clone() };
-      } catch (err) {
-        console.warn('Weapon attachment load skipped:', err);
-        return null;
+        const idx = [
+          // Lower shaft
+          0,1,5, 0,5,4,  1,2,6, 1,6,5,  2,3,7, 2,7,6,  3,0,4, 3,4,7,
+          // Tapered tip pyramid
+          4,5,8, 5,6,8, 6,7,8, 7,4,8,
+          // Base cap
+          0,3,2, 0,2,1,
+        ];
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
       }
+
+      // Core: bright white-green HDR energy filament (triggers selective tight neon Bloom!)
+      const coreGeo = makeDiamondBladeGeo(1.06, 0.026, 0.015);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(1.45, 2.85, 1.85),
+        toneMapped: false,
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      coreMesh.position.set(0, hiltTopY - 0.01, 0);
+      swordGroup.add(coreMesh);
+
+      // Outer sheath: translucent neon emerald aura halo
+      const auraGeo = makeDiamondBladeGeo(1.12, 0.052, 0.028);
+      const auraMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0.15, 2.15, 0.95),
+        transparent: true,
+        opacity: 0.44,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        toneMapped: false,
+      });
+      const auraMesh = new THREE.Mesh(auraGeo, auraMat);
+      auraMesh.position.set(0, hiltTopY - 0.02, 0);
+      auraMesh.renderOrder = 8;
+      swordGroup.add(auraMesh);
+
+      return swordGroup;
     }
 
     function createSlashArcVfx() {
-      const geo = new THREE.RingGeometry(0.68, 1.48, 36, 1, -Math.PI * 0.42, Math.PI * 0.92);
+      const geo = new THREE.RingGeometry(0.68, 1.52, 36, 1, -Math.PI * 0.42, Math.PI * 0.92);
       geo.rotateX(-Math.PI / 2);
       const mat = new THREE.MeshBasicMaterial({
-        color: 0x39ff88,
+        color: new THREE.Color(0.25, 2.4, 1.15),
         transparent: true,
         opacity: 0.0,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
+        toneMapped: false,
       });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(0, 0.96, 0.15);
       return mesh;
     }
 
-    async function buildArticulatedHeroRig(parsed, voxelSize, tier = 'std') {
+    async function buildArticulatedHeroRig(parsed, voxelSize) {
       let minX = Infinity, minY = Infinity, minZ = Infinity;
       let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
       for (const [x, y, z] of parsed.voxels) {
@@ -1370,14 +1621,15 @@
       rootRig.name = 'Hero_Rig';
       const pelvisY = partData.Leg_L ? partData.Leg_L.box.max.y - 0.04 : 0.65;
       const upperBody = new THREE.Group();
+      upperBody.name = 'torso';
       upperBody.position.set(0, pelvisY, 0);
       rootRig.add(upperBody);
 
-      function mountPart(name, parent, worldPivot) {
+      function mountPart(name, boneAlias, parent, worldPivot) {
         const d = partData[name];
         if (!d) return null;
         const pivot = new THREE.Group();
-        pivot.name = `${name}_Pivot`;
+        pivot.name = boneAlias;
         const parentWorld = new THREE.Vector3();
         parent.updateWorldMatrix(true, false);
         parent.getWorldPosition(parentWorld);
@@ -1394,78 +1646,66 @@
         return pivot;
       }
 
-      const torsoPivot = mountPart('Torso', upperBody, new THREE.Vector3(0, pelvisY, 0));
+      // Independent skeletal bone hierarchy: head, torso, leftArm, rightArm, leftLeg, rightLeg, cape (3-segment chain), weapon, shield
+      const torsoMeshPivot = mountPart('Torso', 'torso_mesh', upperBody, new THREE.Vector3(0, pelvisY, 0));
       const headPivot = partData.Head
-        ? mountPart('Head', upperBody, new THREE.Vector3(partData.Head.center.x, partData.Head.box.min.y, partData.Head.center.z))
+        ? mountPart('Head', 'head', upperBody, new THREE.Vector3(partData.Head.center.x, partData.Head.box.min.y, partData.Head.center.z))
         : null;
       const armLPivot = partData.Arm_L
-        ? mountPart('Arm_L', upperBody, new THREE.Vector3(partData.Arm_L.box.min.x + 0.06, partData.Arm_L.box.max.y - 0.10, partData.Arm_L.center.z))
+        ? mountPart('Arm_L', 'leftArm', upperBody, new THREE.Vector3(partData.Arm_L.box.min.x + 0.05, partData.Arm_L.box.max.y - 0.10, partData.Arm_L.center.z))
         : null;
       const armRPivot = partData.Arm_R
-        ? mountPart('Arm_R', upperBody, new THREE.Vector3(partData.Arm_R.box.max.x - 0.06, partData.Arm_R.box.max.y - 0.10, partData.Arm_R.center.z))
-        : null;
-      const capePivot = partData.Cape
-        ? mountPart('Cape', upperBody, new THREE.Vector3(partData.Cape.center.x, partData.Cape.box.max.y - 0.03, partData.Cape.box.max.z))
+        ? mountPart('Arm_R', 'rightArm', upperBody, new THREE.Vector3(partData.Arm_R.box.max.x - 0.05, partData.Arm_R.box.max.y - 0.10, partData.Arm_R.center.z))
         : null;
       const legLPivot = partData.Leg_L
-        ? mountPart('Leg_L', rootRig, new THREE.Vector3(partData.Leg_L.center.x, partData.Leg_L.box.max.y - 0.05, partData.Leg_L.center.z))
+        ? mountPart('Leg_L', 'leftLeg', rootRig, new THREE.Vector3(partData.Leg_L.center.x, partData.Leg_L.box.max.y - 0.05, partData.Leg_L.center.z))
         : null;
       const legRPivot = partData.Leg_R
-        ? mountPart('Leg_R', rootRig, new THREE.Vector3(partData.Leg_R.center.x, partData.Leg_R.box.max.y - 0.05, partData.Leg_R.center.z))
+        ? mountPart('Leg_R', 'rightLeg', rootRig, new THREE.Vector3(partData.Leg_R.center.x, partData.Leg_R.box.max.y - 0.05, partData.Leg_R.center.z))
         : null;
 
-      // Mount weapons:
-      // - tier '256' (reference_concept.jpg hero): Dual glowing emerald swords + floating circular Astral Rune Shield!
-      // - tier 'std' / 'hd': Sword in Arm_R + Shield on Arm_L
+      // 3-Segment Layered Flowing Cape Chain (Cape_Upper -> Cape_Mid -> Cape_Lower, fallback to single Cape)
+      let cape1 = null, cape2 = null, cape3 = null;
+      if (partData.Cape_Upper) {
+        cape1 = mountPart('Cape_Upper', 'cape', upperBody, new THREE.Vector3(partData.Cape_Upper.center.x, partData.Cape_Upper.box.max.y - 0.02, partData.Cape_Upper.box.max.z));
+        if (cape1 && partData.Cape_Mid) {
+          cape2 = mountPart('Cape_Mid', 'cape_mid', cape1, new THREE.Vector3(partData.Cape_Mid.center.x, partData.Cape_Mid.box.max.y, partData.Cape_Mid.box.max.z));
+        }
+        if (cape2 && partData.Cape_Lower) {
+          cape3 = mountPart('Cape_Lower', 'cape_lower', cape2, new THREE.Vector3(partData.Cape_Lower.center.x, partData.Cape_Lower.box.max.y, partData.Cape_Lower.box.max.z));
+        }
+      } else if (partData.Cape) {
+        cape1 = mountPart('Cape', 'cape', upperBody, new THREE.Vector3(partData.Cape.center.x, partData.Cape.box.max.y - 0.03, partData.Cape.box.max.z));
+      }
+
+      // Mount Slender Neon Energy Sword on rightArm hand & Translucent Cyan Rune Shield on leftArm outer bracer!
       const weaponSockets = [];
-      let floatingAuraShield = null;
-      const weapons = await loadWeaponAttachments(voxelSize, tier);
-      if (weapons && armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
+      let energyShield = null;
+      if (armRPivot && armLPivot && partData.Arm_R && partData.Arm_L) {
+        const sword = await createSlenderEnergySword(voxelSize);
         const handR = new THREE.Group();
         handR.position.set(
-          partData.Arm_R.box.min.x + 0.08 - (partData.Arm_R.box.max.x - 0.06),
+          partData.Arm_R.center.x - (partData.Arm_R.box.max.x - 0.05),
           partData.Arm_R.box.min.y + 0.07 - (partData.Arm_R.box.max.y - 0.10),
-          0.07
+          0.06
         );
-        weapons.sword.rotation.set(Math.PI * 0.40, 0, -0.18);
-        handR.add(weapons.sword);
+        sword.rotation.set(Math.PI * 0.44, 0, -0.14);
+        handR.add(sword);
         armRPivot.add(handR);
         weaponSockets.push(handR);
 
-        if (tier === '256') {
-          // Second emerald sword in left hand (dual wield!)
-          const handL = new THREE.Group();
-          handL.position.set(
-            partData.Arm_L.box.max.x - 0.08 - (partData.Arm_L.box.min.x + 0.06),
-            partData.Arm_L.box.min.y + 0.07 - (partData.Arm_L.box.max.y - 0.10),
-            0.07
-          );
-          const offSword = weapons.sword.clone();
-          offSword.rotation.set(Math.PI * 0.42, 0, 0.22);
-          handL.add(offSword);
-          armLPivot.add(handL);
-          weaponSockets.push(handL);
-
-          // Floating circular Astral Rune Shield hovering behind left flank (exact match to reference_concept.jpg!)
-          const auraHolder = new THREE.Group();
-          auraHolder.position.set(0.42, 0.45, -0.34);
-          weapons.shield.rotation.set(0, -Math.PI * 0.28, 0);
-          auraHolder.add(weapons.shield);
-          upperBody.add(auraHolder);
-          weaponSockets.push(auraHolder);
-          floatingAuraShield = weapons.shield;
-        } else {
-          const handL = new THREE.Group();
-          handL.position.set(
-            partData.Arm_L.box.max.x - 0.02 - (partData.Arm_L.box.min.x + 0.06),
-            partData.Arm_L.box.min.y + 0.18 - (partData.Arm_L.box.max.y - 0.10),
-            0.12
-          );
-          weapons.shield.rotation.set(-0.08, Math.PI * 0.32, 0.12);
-          handL.add(weapons.shield);
-          armLPivot.add(handL);
-          weaponSockets.push(handL);
-        }
+        energyShield = createEnergyRuneShield();
+        const bracerL = new THREE.Group();
+        bracerL.position.set(
+          partData.Arm_L.box.max.x + 0.09 - (partData.Arm_L.box.min.x + 0.05),
+          partData.Arm_L.box.min.y + 0.22 - (partData.Arm_L.box.max.y - 0.10),
+          0.11
+        );
+        // Angled outward & slightly forward from left bracer so knight's matte navy armor shows right through!
+        energyShield.rotation.set(-0.08, Math.PI * 0.34, 0.10);
+        bracerL.add(energyShield);
+        armLPivot.add(bracerL);
+        weaponSockets.push(bracerL);
       }
 
       const slashArc = createSlashArcVfx();
@@ -1475,15 +1715,15 @@
         rootRig,
         upperBody,
         pelvisY,
-        torso: torsoPivot,
+        torso: torsoMeshPivot,
         head: headPivot,
         armL: armLPivot,
         armR: armRPivot,
-        cape: capePivot,
+        cape1, cape2, cape3,
         legL: legLPivot,
         legR: legRPivot,
         weaponSockets,
-        floatingAuraShield,
+        energyShield,
         slashArc,
         t: 0,
       };
@@ -1498,11 +1738,9 @@
       rig.t += dt * animSpeed;
       const t = rig.t;
 
-      // Reset weapon visibility (hide in A-Pose so rigging gaps are unobstructed)
       for (const ws of rig.weaponSockets) ws.visible = equipWeapons && animMode !== 'apose';
-      if (rig.floatingAuraShield) {
-        rig.floatingAuraShield.rotation.z = t * 0.75;
-        rig.floatingAuraShield.position.y = Math.sin(t * 2.2) * 0.04;
+      if (rig.energyShield && rig.energyShield.userData.innerRing) {
+        rig.energyShield.userData.innerRing.rotation.z = t * 0.65;
       }
       rig.slashArc.material.opacity = 0;
 
@@ -1515,97 +1753,100 @@
         if (rig.armR) rig.armR.rotation.set(0, 0, 0);
         if (rig.legL) rig.legL.rotation.set(0, 0, 0);
         if (rig.legR) rig.legR.rotation.set(0, 0, 0);
-        if (rig.cape) rig.cape.rotation.set(0, 0, 0);
+        if (rig.cape1) rig.cape1.rotation.set(0, 0, 0);
+        if (rig.cape2) rig.cape2.rotation.set(0, 0, 0);
+        if (rig.cape3) rig.cape3.rotation.set(0, 0, 0);
         return;
       }
 
       if (animMode === 'idle') {
-        // Heroic combat idle (inspired by FRONT Idle & 3/4 reference)
-        const breath = Math.sin(t * 2.4);
-        rig.rootRig.position.set(0, 0, 0);
-        rig.upperBody.position.set(0, rig.pelvisY + breath * 0.018, 0);
-        rig.upperBody.rotation.set(0.05 + breath * 0.025, -0.18 + Math.sin(t * 1.1) * 0.05, 0);
-        if (rig.head) rig.head.rotation.set(-0.04 - breath * 0.02, 0.18 + Math.sin(t * 0.85) * 0.14, 0);
-        // Shield arm slightly raised forward; sword arm poised ready
-        if (rig.armL) rig.armL.rotation.set(-0.52 + breath * 0.05, 0.22, 0.16);
-        if (rig.armR) rig.armR.rotation.set(-0.34 - breath * 0.05, -0.18, -0.18);
-        if (rig.legL) rig.legL.rotation.set(-0.06, 0.08, 0.04);
-        if (rig.legR) rig.legR.rotation.set(0.08, -0.08, -0.04);
-        // Gentle billowing cape in cosmic breeze
-        if (rig.cape) rig.cape.rotation.set(0.16 + Math.sin(t * 2.1 - 0.5) * 0.07, 0, Math.sin(t * 1.3) * 0.03);
+        // Default Dynamic Combat Idle Pose (Task 4):
+        // Staggered feet, 13° forward torso lean, left arm raised with translucent cyan rune shield,
+        // right arm poised back-outward with slender neon green sword, 3-segment gracefully arched cape!
+        const breath = Math.sin(t * 2.3);
+        rig.rootRig.position.set(0, -0.02 + breath * 0.012, 0);
+        rig.upperBody.position.set(0, rig.pelvisY + breath * 0.014, 0);
+        rig.upperBody.rotation.set(0.22 + breath * 0.022, -0.24 + Math.sin(t * 1.1) * 0.04, 0.03);
+        if (rig.head) rig.head.rotation.set(-0.15 - breath * 0.02, 0.22 + Math.sin(t * 0.8) * 0.10, -0.03);
+        // Staggered athletic combat footing (left leg forward, right leg braced back)
+        if (rig.legL) rig.legL.rotation.set(-0.24, 0.10, 0.06);
+        if (rig.legR) rig.legR.rotation.set(0.28, -0.12, -0.06);
+        // Left arm raised forward defending with translucent cyan rune round shield
+        if (rig.armL) rig.armL.rotation.set(-0.78 + breath * 0.04, 0.30, 0.20);
+        // Right arm poised naturally to side-back holding slender glowing green sword
+        if (rig.armR) rig.armR.rotation.set(0.22 - breath * 0.04, -0.18, -0.36);
+        // 3-segment naturally curved cascading cape with soft progressive breeze ripple!
+        if (rig.cape1) rig.cape1.rotation.set(0.16 + Math.sin(t * 2.0) * 0.04, 0, Math.sin(t * 1.3) * 0.02);
+        if (rig.cape2) rig.cape2.rotation.set(0.12 + Math.sin(t * 2.0 - 0.8) * 0.06, 0, Math.sin(t * 1.3 - 0.6) * 0.03);
+        if (rig.cape3) rig.cape3.rotation.set(0.10 + Math.sin(t * 2.0 - 1.6) * 0.08, 0, Math.sin(t * 1.3 - 1.2) * 0.04);
         return;
       }
 
       if (animMode === 'jog') {
-        // Energetic forward-leaning Jog (inspired directly by SIDE Jog reference with streaming cape!)
-        const w = t * 7.8;
+        const w = t * 7.6;
         const stride = Math.sin(w);
         const hop = Math.abs(Math.cos(w));
-        rig.rootRig.position.set(0, hop * 0.10, 0);
+        rig.rootRig.position.set(0, hop * 0.09, 0);
         rig.upperBody.position.set(0, rig.pelvisY, 0);
-        rig.upperBody.rotation.set(0.28 + Math.sin(w * 2) * 0.035, stride * 0.18, -stride * 0.04);
-        if (rig.head) rig.head.rotation.set(-0.20 + Math.sin(w * 2) * 0.03, -stride * 0.10, 0);
-        // Counter-phase leg stride & arm pump
-        if (rig.legL) rig.legL.rotation.set(-stride * 0.78, 0, 0.04);
-        if (rig.legR) rig.legR.rotation.set(stride * 0.78, 0, -0.04);
-        if (rig.armL) rig.armL.rotation.set(stride * 0.62 - 0.22, 0.10, 0.12);
-        if (rig.armR) rig.armR.rotation.set(-stride * 0.62 - 0.22, -0.10, -0.12);
-        // Streaming wind-swept cape flying backward while jogging!
-        if (rig.cape) rig.cape.rotation.set(0.76 + Math.sin(w * 2 - 0.7) * 0.13, 0, Math.sin(w) * 0.06);
+        rig.upperBody.rotation.set(0.30 + Math.sin(w * 2) * 0.035, stride * 0.16, -stride * 0.04);
+        if (rig.head) rig.head.rotation.set(-0.22 + Math.sin(w * 2) * 0.03, -stride * 0.09, 0);
+        if (rig.legL) rig.legL.rotation.set(-stride * 0.76, 0, 0.05);
+        if (rig.legR) rig.legR.rotation.set(stride * 0.76, 0, -0.05);
+        if (rig.armL) rig.armL.rotation.set(stride * 0.45 - 0.48, 0.22, 0.16);
+        if (rig.armR) rig.armR.rotation.set(-stride * 0.52 + 0.10, -0.14, -0.26);
+        // Progressive wind-curved 3-segment cape billowing dynamically behind!
+        if (rig.cape1) rig.cape1.rotation.set(0.42 + Math.sin(w * 2 - 0.4) * 0.08, 0, stride * 0.04);
+        if (rig.cape2) rig.cape2.rotation.set(0.26 + Math.sin(w * 2 - 1.1) * 0.12, 0, stride * 0.05);
+        if (rig.cape3) rig.cape3.rotation.set(0.18 + Math.sin(w * 2 - 1.8) * 0.15, 0, stride * 0.06);
         return;
       }
 
       if (animMode === 'attack') {
-        // Rhythmic 1.15s sword cleave loop with glowing emerald slash arc
         const cycle = (t % 1.15) / 1.15;
-        let torsoYaw = 0, armRX = -0.35, armRY = 0, armRZ = -0.18, armLX = -0.5, capeX = 0.22;
+        let torsoYaw = -0.24, armRX = 0.22, armRY = -0.18, armRZ = -0.36, armLX = -0.78, capeCurl = 0.18;
         let slashAlpha = 0, slashRotY = 0;
 
         if (cycle < 0.28) {
-          // Wind-up: pull sword arm back & coil torso right
-          const p = cycle / 0.28;
-          const ease = p * p * (3 - 2 * p);
-          torsoYaw = -0.55 * ease;
-          armRX = -0.35 - 1.15 * ease;
-          armRZ = -0.18 - 0.45 * ease;
-          armLX = -0.50 - 0.20 * ease;
-          capeX = 0.22 + 0.28 * ease;
+          const p = cycle / 0.28, ease = p * p * (3 - 2 * p);
+          torsoYaw = -0.24 - 0.42 * ease;
+          armRX = 0.22 - 1.45 * ease;
+          armRZ = -0.36 - 0.35 * ease;
+          armLX = -0.78 - 0.15 * ease;
+          capeCurl = 0.18 + 0.22 * ease;
         } else if (cycle < 0.52) {
-          // Explosive forward horizontal cleave!
-          const p = (cycle - 0.28) / 0.24;
-          const ease = 1 - Math.pow(1 - p, 3);
-          torsoYaw = -0.55 + 1.25 * ease;
-          armRX = -1.50 + 1.95 * ease;
-          armRY = 0.85 * ease;
-          armRZ = -0.63 + 0.55 * ease;
-          armLX = -0.70 + 0.35 * ease;
-          capeX = 0.50 + 0.32 * Math.sin(p * Math.PI);
-          slashAlpha = Math.sin(p * Math.PI) * 0.92;
-          slashRotY = -0.7 + 1.65 * ease;
+          const p = (cycle - 0.28) / 0.24, ease = 1 - Math.pow(1 - p, 3);
+          torsoYaw = -0.66 + 1.32 * ease;
+          armRX = -1.23 + 1.75 * ease;
+          armRY = -0.18 + 0.95 * ease;
+          armRZ = -0.71 + 0.58 * ease;
+          armLX = -0.93 + 0.35 * ease;
+          capeCurl = 0.40 + 0.26 * Math.sin(p * Math.PI);
+          slashAlpha = Math.sin(p * Math.PI) * 0.88;
+          slashRotY = -0.72 + 1.68 * ease;
         } else {
-          // Smooth follow-through recovery
-          const p = (cycle - 0.52) / 0.48;
-          const ease = p * p * (3 - 2 * p);
-          torsoYaw = 0.70 * (1 - ease) - 0.14 * ease;
-          armRX = 0.45 * (1 - ease) - 0.35 * ease;
-          armRY = 0.85 * (1 - ease);
-          armRZ = -0.08 * (1 - ease) - 0.18 * ease;
-          armLX = -0.35 * (1 - ease) - 0.50 * ease;
-          capeX = 0.42 * (1 - ease) + 0.18 * ease;
+          const p = (cycle - 0.52) / 0.48, ease = p * p * (3 - 2 * p);
+          torsoYaw = 0.66 * (1 - ease) - 0.24 * ease;
+          armRX = 0.52 * (1 - ease) + 0.22 * ease;
+          armRY = 0.77 * (1 - ease) - 0.18 * ease;
+          armRZ = -0.13 * (1 - ease) - 0.36 * ease;
+          armLX = -0.58 * (1 - ease) - 0.78 * ease;
+          capeCurl = 0.34 * (1 - ease) + 0.18 * ease;
         }
 
         rig.rootRig.position.set(0, Math.sin(cycle * Math.PI) * 0.04, 0);
         rig.upperBody.position.set(0, rig.pelvisY, 0);
-        rig.upperBody.rotation.set(0.14, torsoYaw, 0);
-        if (rig.head) rig.head.rotation.set(-0.08, -torsoYaw * 0.45, 0);
+        rig.upperBody.rotation.set(0.24, torsoYaw, 0.02);
+        if (rig.head) rig.head.rotation.set(-0.14, -torsoYaw * 0.55, 0);
         if (rig.armR) rig.armR.rotation.set(armRX, armRY, armRZ);
-        if (rig.armL) rig.armL.rotation.set(armLX, 0.25, 0.20);
-        if (rig.legL) rig.legL.rotation.set(-0.18, 0.1, 0.05);
-        if (rig.legR) rig.legR.rotation.set(0.22, -0.1, -0.05);
-        if (rig.cape) rig.cape.rotation.set(capeX, -torsoYaw * 0.35, -torsoYaw * 0.15);
+        if (rig.armL) rig.armL.rotation.set(armLX, 0.30, 0.20);
+        if (rig.legL) rig.legL.rotation.set(-0.28, 0.12, 0.06);
+        if (rig.legR) rig.legR.rotation.set(0.32, -0.12, -0.06);
+        if (rig.cape1) rig.cape1.rotation.set(capeCurl, -torsoYaw * 0.25, -torsoYaw * 0.10);
+        if (rig.cape2) rig.cape2.rotation.set(capeCurl * 0.7, -torsoYaw * 0.18, -torsoYaw * 0.08);
+        if (rig.cape3) rig.cape3.rotation.set(capeCurl * 0.5, -torsoYaw * 0.12, -torsoYaw * 0.06);
 
         rig.slashArc.material.opacity = slashAlpha;
-        rig.slashArc.rotation.set(0.15, slashRotY, -0.12);
+        rig.slashArc.rotation.set(0.14, slashRotY, -0.12);
       }
     }
 
@@ -1752,16 +1993,41 @@
 
     function frameCamera(preset = 'iso') {
       const box = new THREE.Box3().setFromObject(assetRoot);
-      const center = new THREE.Vector3(0, 0.8, 0), size = new THREE.Vector3(1.5, 1.8, 1.5);
+      const center = new THREE.Vector3(0, 0.85, 0), size = new THREE.Vector3(1.5, 1.8, 1.5);
       if (!box.isEmpty()) { box.getCenter(center); box.getSize(size); }
       const radius = Math.max(size.length() * 0.65, 1.15);
       const dist = radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.86;
       controls.target.copy(center);
-      if (preset === 'iso') camera.position.set(center.x + dist * 0.62, center.y + dist * 0.42, center.z + dist * 0.68);
-      else if (preset === 'front') camera.position.set(center.x, center.y + dist * 0.08, center.z + dist);
-      else if (preset === 'side') camera.position.set(center.x - dist, center.y + dist * 0.08, center.z + dist * 0.05);
-      else if (preset === 'back') camera.position.set(center.x + dist * 0.25, center.y + dist * 0.14, center.z - dist * 0.96);
-      else if (preset === 'top') camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
+
+      if (preset === 'tactical') {
+        // Task 5: True Tactical Isometric Game View — 40° pitch, dark blue-grey stone floor, hero ~15% viewport height!
+        const heroH = Math.max(size.y, 1.6);
+        const visibleHeight = heroH / 0.15; // hero fills ~15% of screen height
+        const dTac = (visibleHeight * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+        const pitch = THREE.MathUtils.degToRad(40);
+        const azim = THREE.MathUtils.degToRad(38);
+        const horiz = dTac * Math.cos(pitch);
+        camera.position.set(
+          center.x + horiz * Math.sin(azim),
+          center.y + dTac * Math.sin(pitch),
+          center.z + horiz * Math.cos(azim)
+        );
+        stoneFloorGroup.visible = true;
+        gridGroup.visible = false;
+        document.getElementById('btn-toggle-stone').classList.add('active');
+        document.getElementById('btn-toggle-grid').classList.remove('active');
+        showToast('战棋俯视角：40° 俯角 · 角色占屏高 ~15% · 深蓝灰石板底面');
+      } else if (preset === 'iso') {
+        camera.position.set(center.x + dist * 0.62, center.y + dist * 0.42, center.z + dist * 0.68);
+      } else if (preset === 'front') {
+        camera.position.set(center.x, center.y + dist * 0.08, center.z + dist);
+      } else if (preset === 'side') {
+        camera.position.set(center.x - dist, center.y + dist * 0.08, center.z + dist * 0.05);
+      } else if (preset === 'back') {
+        camera.position.set(center.x + dist * 0.25, center.y + dist * 0.14, center.z - dist * 0.96);
+      } else if (preset === 'top') {
+        camera.position.set(center.x, center.y + dist * 1.15, center.z + 0.01);
+      }
       controls.update();
     }
 
@@ -1805,14 +2071,12 @@
             const partNames = new Set(parsed.parts.map(p => p.name));
             const isHeroRig = partNames.has('Head') && partNames.has('Torso') && partNames.has('Leg_L') && partNames.has('Arm_L');
             if (isHeroRig) {
-              const tier = (entry.id === 'CHAR-03' || entry.path.includes('256'))
-                ? '256'
-                : (entry.id === 'CHAR-02' || entry.path.toLowerCase().includes('_hd') ? 'hd' : 'std');
-              const built = await buildArticulatedHeroRig(parsed, vSize, tier);
+              const built = await buildArticulatedHeroRig(parsed, vSize);
               assetRoot.add(built.group);
               activeRig = built.rig;
+              updateHeroAnimation(activeRig, 0.016);
               updateStatsUI(entry, built.stats.tris, built.stats.voxels, built.stats.dimVox);
-              frameCamera(animMode === 'jog' ? 'iso' : 'front');
+              frameCamera('iso');
             } else {
               const { group, stats } = buildVoxelMesh(parsed.voxels, entry.id.toLowerCase(), parsed.rgba, parsed.materials, vSize);
               assetRoot.add(group);
@@ -1908,13 +2172,18 @@
     };
     document.getElementById('btn-export-glb').onclick = () => exportGLB();
     document.getElementById('budget-category').onchange = () => refreshBudgetBar();
+    document.getElementById('btn-cam-tactical').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('tactical'); };
     document.getElementById('btn-cam-iso').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('iso'); };
     document.getElementById('btn-cam-front').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('front'); };
     document.getElementById('btn-cam-side').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('side'); };
     document.getElementById('btn-cam-back').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('back'); };
     document.getElementById('btn-cam-top').onclick = () => { showcaseMode = false; document.getElementById('btn-anim-showcase').classList.remove('active'); frameCamera('top'); };
+    document.getElementById('btn-toggle-stone').onclick = e => {
+      stoneFloorGroup.visible = !stoneFloorGroup.visible;
+      e.target.classList.toggle('active', stoneFloorGroup.visible);
+    };
 
-    const ANIM_LABELS = { idle: '待机 Idle', jog: '奔跑 Jog', attack: '斩击 Attack', apose: '静态 A-Pose' };
+    const ANIM_LABELS = { idle: '战斗待机 Idle', jog: '奔跑 Jog', attack: '斩击 Attack', apose: '静态 A-Pose' };
     function setAnimMode(mode) {
       animMode = mode;
       document.getElementById('anim-status').textContent = ANIM_LABELS[mode] || mode;
@@ -2018,14 +2287,11 @@
       composer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select 256-voxel hero
+    // Boot: load manifest index, spawn SKY-03 floating asteroid ring, and auto-select primary 36-vox hero
     await loadManifestIndex();
     initSky03Asteroids();
     if (manifestData.assets.length > 0) {
-      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-03')
-        || manifestData.assets.find(a => a.id === 'CHAR-02')
-        || manifestData.assets.find(a => a.id === 'CHAR-01')
-        || manifestData.assets[0];
+      const heroEntry = manifestData.assets.find(a => a.id === 'CHAR-01') || manifestData.assets[0];
       loadIndexedAsset(heroEntry);
     }
 

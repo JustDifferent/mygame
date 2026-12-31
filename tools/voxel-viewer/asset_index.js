@@ -2,8 +2,8 @@
 window.ASSET_INDEX = {
   "manifest": {
     "version": "1.0.0",
-    "updatedAt": "2026-12-31 15:25:20",
-    "count": 13,
+    "updatedAt": "2026-12-31 15:41:08",
+    "count": 6,
     "categories": [
       {
         "key": "env",
@@ -74,102 +74,25 @@ window.ASSET_INDEX = {
       },
       {
         "id": "WPN-01",
-        "name": "青绿霓虹符文剑（轻量版）",
+        "name": "纤细霓虹绿能量剑",
         "category": "props",
         "categoryLabel": "交互道具",
         "format": "vox",
         "path": "output/vox/Weapon_Sword.vox",
         "budget": 1500,
         "voxelSize": 0.05,
-        "description": "独立武器 .vox（9×3×25 体素，1.25m），金质护手 + 240-242 号段青绿自发光剑刃。"
-      },
-      {
-        "id": "WPN-02",
-        "name": "冰蓝星芒鸢盾（轻量版）",
-        "category": "props",
-        "categoryLabel": "交互道具",
-        "format": "vox",
-        "path": "output/vox/Weapon_Shield.vox",
-        "budget": 1500,
-        "voxelSize": 0.05,
-        "description": "独立武器 .vox（13×4×18 体素，0.90m），蓝钢金边鸢盾 + 244-246 号段冰蓝八芒星自发光核心。"
-      },
-      {
-        "id": "WPN-03",
-        "name": "青绿符文长剑（64体素精模）",
-        "category": "props",
-        "categoryLabel": "交互道具",
-        "format": "vox",
-        "path": "output/vox/Weapon_Sword_HD.vox",
-        "budget": 1500,
-        "voxelSize": 0.028,
-        "description": "对照官方设定图的精模长剑（13×5×43 体素，1.20m），冷钢蓝剑首+皮柄+青蓝宝石金护手+青绿霓虹宽刃。"
-      },
-      {
-        "id": "WPN-04",
-        "name": "冰蓝星芒圆盾（木纹背板精模）",
-        "category": "props",
-        "categoryLabel": "交互道具",
-        "format": "vox",
-        "path": "output/vox/Weapon_RuneShield_HD.vox",
-        "budget": 1500,
-        "voxelSize": 0.028,
-        "description": "对照官方设定图的圆形符文盾（25×5×25 体素，0.70m），正面冰蓝星芒+点阵光环，背面竖拼木板+棕色皮革握柄。"
-      },
-      {
-        "id": "WPN-05",
-        "name": "翠绿霓虹光剑（256体素超精模）",
-        "category": "props",
-        "categoryLabel": "交互道具",
-        "format": "vox",
-        "path": "output/vox/Weapon_Sword_256.vox",
-        "budget": 12000,
-        "voxelSize": 0.007,
-        "description": "256 精度星界光剑（1.19m），雕花双翼金护手+翠绿宝石+菱形刃口霓虹剑刃。"
-      },
-      {
-        "id": "WPN-06",
-        "name": "悬浮星界法阵圆盾（256体素超精模）",
-        "category": "props",
-        "categoryLabel": "交互道具",
-        "format": "vox",
-        "path": "output/vox/Weapon_AstralShield_256.vox",
-        "budget": 12000,
-        "voxelSize": 0.007,
-        "description": "还原效果图的悬浮青蓝星界法阵盾（0.78m 直径），双层青蓝能量环+八芒金罗盘核心+发光翡翠晶球。"
+        "description": "体素金护手剑柄 + 纤细修长青绿霓虹能量剑刃（1.30m）。"
       },
       {
         "id": "CHAR-01",
-        "name": "霓虹符文骑士（36体素轻量版）",
+        "name": "霓虹符文骑士（36体素主力版）",
         "category": "chars",
         "categoryLabel": "角色与怪物",
         "format": "vox",
         "path": "output/vox/Hero_Body.vox",
         "budget": 2500,
         "voxelSize": 0.05,
-        "description": "MagicaVoxel 0.99 多部件 .vox（7分组），总高 36 体素 (1.80m)，移动端极轻面数版本。"
-      },
-      {
-        "id": "CHAR-02",
-        "name": "符文骑士精模（64体素三视图版）",
-        "category": "chars",
-        "categoryLabel": "角色与怪物",
-        "format": "vox",
-        "path": "output/vox/Hero_Concept_HD.vox",
-        "budget": 8000,
-        "voxelSize": 0.028,
-        "description": "严格对照官方三视图精雕的 64 体素高精度 .vox（7分组：冷钢蓝甲、胸口金翼徽、皮革袖、短披风+后战裙、1.79m），支持完整骨骼动画与 HD 剑盾挂载。"
-      },
-      {
-        "id": "CHAR-03",
-        "name": "星界符文骑士（256体素三视图重建版）",
-        "category": "chars",
-        "categoryLabel": "角色与怪物",
-        "format": "vox",
-        "path": "output/vox/Hero_Concept_256.vox",
-        "budget": 80000,
-        "voxelSize": 0.007,
-        "description": "由 Nano Banana 正交三视图经多视角视觉外壳雕刻 + 法线像素投影重建的 256 体素超精模（7分组，1.79m），含 236 色 PBR 金属/发光材质，自动挂载双持光剑与悬浮星界圆盾！"
+        "description": "Minecraft Dungeons 质感 36 体素主力骑士（80%深海军蓝哑光甲+15%暖金镶边+5%青绿自发光），9 独立分组（含 3 段分层弧形披风），配半透明青色符文光盾与纤细能量剑。"
       }
     ]
   },
